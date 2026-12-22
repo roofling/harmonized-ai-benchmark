@@ -1,0 +1,59 @@
+# Harmonized AI Benchmark
+
+Interactive Pareto Frontier & Custom Weight Explorer combining the **Artificial Analysis Intelligence Index (v5.1)** and the **Vals AI Index (v2.3)** into a unified quality-and-cost benchmark.
+
+## Overview
+
+- **16 Sub-Benchmarks**: 9 from Artificial Analysis v5.1 and 8 from Vals Index v2.3 (sharing `Terminal-Bench 4.1`), spanning *Knowledge Work*, *Coding*, *Finance, Legal & Tax*, *General & Reasoning*, and *Science*.
+- **37 Model Configurations**:
+  - **12 primary frontier models** evaluated at Max / High reasoning effort across both AA v5.1 and Vals v2.3.
+  - **25 lower-effort AA-only variants** (floored at `Muse Ember 1.1`) automatically included on AA-only presets and excluded on blended/Vals views.
+- **Exact Calibration**: Selecting the `Official AA v5.1` or `Official Vals v2.3` presets reproduces published composite scores, per-task costs, and Pareto frontiers.
+- **Zero External Dependencies**: Uses Python 3 standard library only and a single standalone [`index.html`](index.html) web dashboard.
+
+## Repository Structure
+
+| Path | Purpose |
+| --- | --- |
+| [`index.html`](index.html) | Standalone interactive Pareto Frontier & Custom Weight Explorer |
+| [`UPDATING.md`](UPDATING.md) | Maintenance guide for adding models, updating scores/costs, and benchmark version bumps |
+| [`scripts/build_dataset.py`](scripts/build_dataset.py) | Single source of truth for sub-benchmarks, model scores, pricing, and calibration logic |
+| [`scripts/calculate_benchmark.py`](scripts/calculate_benchmark.py) | CLI leaderboard calculator and CSV exporter |
+| [`scripts/test_pareto_frontiers.py`](scripts/test_pareto_frontiers.py) | Automated verification suite for calibrated scores, costs, and Pareto frontiers |
+| [`scripts/update_all.py`](scripts/update_all.py) | One-click pipeline: rebuild JSON, sync `index.html`, export CSV, and run tests |
+| [`data/benchmark_data.json`](data/benchmark_data.json) | Generated dataset consumed by the CLI and embedded into `index.html` |
+| [`data/harmonized_leaderboard.csv`](data/harmonized_leaderboard.csv) | Default exported leaderboard (`harmonized_no_science`) |
+
+## Quick Start
+
+Requires Python 3.10+ (no `pip install` needed).
+
+### Run the full rebuild, sync, and verification pipeline
+
+```bash
+python3 scripts/update_all.py
+```
+
+This regenerates `data/benchmark_data.json`, injects updated `SUB_BENCHMARKS` and `MODELS` data into `index.html`, exports `data/harmonized_leaderboard.csv`, and runs all verification checks.
+
+### Run the CLI calculator
+
+```bash
+# Default Harmonized (0% Science) preset
+python3 scripts/calculate_benchmark.py
+
+# Other presets: harmonized_no_science, aa, aa_no_science, vals, equal, coding_heavy
+python3 scripts/calculate_benchmark.py --preset aa --cost-mode per_success
+python3 scripts/calculate_benchmark.py --preset vals --score-mode minmax
+python3 scripts/calculate_benchmark.py --preset aa --max-only --export-csv out.csv
+```
+
+### Run verification tests only
+
+```bash
+python3 scripts/test_pareto_frontiers.py
+```
+
+## Updating Models & Scores
+
+See [`UPDATING.md`](UPDATING.md) for data sources, the `Muse Ember 1.1` lower-effort floor rule, calibration details, and step-by-step instructions.
