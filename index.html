@@ -1,0 +1,3815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harmonized AI Benchmark &amp; Pareto Frontier Explorer (AA v5.1 + Vals v2.3)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #0b0f19;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --muted-foreground: #94a3b8;
+      --border: #1e293b;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+    }
+    input[type="range"] {
+      accent-color: var(--primary, #3b82f6);
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: var(--border, rgba(148, 163, 184, 0.4));
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 select-none">
+
+  <!-- Header & Top Controls -->
+  <div class="max-w-[1600px] mx-auto space-y-5">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+              Harmonized Benchmark Suite
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">
+              AA Intelligence Index v5.1 + Vals Index v2.3
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">
+              16 Sub-Benchmarks &bull; 12 Models (37 AA Effort Configs)
+            </span>
+          </div>
+          <h1 class="text-xl md:text-2xl font-bold text-[var(--foreground)]">
+            Custom AI Intelligence vs. Cost-per-Task &amp; Pareto Frontier Analyzer
+          </h1>
+          <p class="text-sm text-[var(--muted-foreground)] mt-1">
+            Harmonizes sub-benchmark scores and per-task token economics across Artificial Analysis v5.1 and Vals Index v2.3. Blended &amp; Vals presets compare all 12 models at Max reasoning effort; Artificial Analysis-only views (0% Vals weight) automatically unlock all 25 lower reasoning effort configurations scoring at or above Muse Ember 1.1 to match AA's multi-effort Pareto frontier.
+          </p>
+        </div>
+
+        <!-- View Mode Tabs -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="tabBtnExplorer" onclick="switchTab('explorer')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition">
+            Pareto Chart &amp; Weights
+          </button>
+          <button id="tabBtnMatrix" onclick="switchTab('matrix')" class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition">
+            Sub-Benchmark Matrix
+          </button>
+          <button id="tabBtnMethodology" onclick="switchTab('methodology')" class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition">
+            Cost Harmonization Methodology
+          </button>
+          <button onclick="exportCSV()" class="px-3 py-2 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition" title="Download current rankings as CSV">
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Preset Selector Bar -->
+      <div class="mt-4 pt-4 border-t border-[var(--border)] flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mr-1">Weight Presets:</span>
+          <button onclick="applyPreset('harmonized_no_science')" id="preset_harmonized_no_science" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition">
+            ★ Harmonized Default (0% Science)
+          </button>
+          <button onclick="applyPreset('aa_no_science')" id="preset_aa_no_science" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition">
+            AA (No-Sci)
+          </button>
+          <button onclick="applyPreset('aa_official')" id="preset_aa_official" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition">
+            Official AA Index v5.1 (25% Science)
+          </button>
+          <button onclick="applyPreset('vals_official')" id="preset_vals_official" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition">
+            Official Vals Index v2.3 (GDP Weights)
+          </button>
+          <button onclick="applyPreset('coding_agent')" id="preset_coding_agent" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition">
+            Software Engineering &amp; CLI Focus
+          </button>
+          <button onclick="applyPreset('enterprise_knowledge')" id="preset_enterprise_knowledge" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition">
+            Finance, Legal &amp; Knowledge Work
+          </button>
+        </div>
+
+        <!-- Pillar Allocation Summary Pills -->
+        <div id="pillarShareBar" class="flex flex-wrap items-center gap-2 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- TAB 1: PARETO CHART, WEIGHT CONTROLS & LEADERBOARD -->
+    <div id="tabExplorer" class="space-y-5">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+        <!-- LEFT COLUMN (5 cols): CUSTOM WEIGHTING CONTROLS -->
+        <div class="xl:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm flex flex-col self-start">
+          <div class="flex items-center justify-between pb-3 border-b border-[var(--border)]">
+            <div>
+              <h2 class="text-base font-bold text-[var(--foreground)]">Sub-Benchmark Weighting Controls</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Weights auto-normalize to 100%. Use category quick-actions or fine-tune each benchmark.
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="zeroOutCategory('Science')" class="px-2.5 py-1 rounded text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition" title="Set Science benchmarks to 0%">
+                0% Science
+              </button>
+              <button onclick="normalizeSlidersTo100()" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition" title="Snap raw slider numbers so they sum to 100">
+                Snap to 100
+              </button>
+            </div>
+          </div>
+
+          <!-- Category & Sub-benchmark Sliders -->
+          <div id="slidersContainer" class="mt-3 space-y-4"></div>
+        </div>
+
+        <!-- RIGHT COLUMN (7 cols): PARETO FRONTIER CHART & VALUE PROPOSITION CARDS -->
+        <div class="xl:col-span-7 space-y-5">
+          <!-- Chart Card -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+              <div>
+                <h2 id="chartTitle" class="text-base font-bold text-[var(--foreground)]">
+                  Harmonized Score vs. Cost per Task (Pareto Frontier &bull; Max Reasoning)
+                </h2>
+                <p class="text-xs text-[var(--muted-foreground)]">
+                  Models on the <span class="font-semibold text-emerald-500">★ Pareto Frontier</span> offer the lowest cost per task for their level of intelligence (or highest intelligence for their cost). Click any point to inspect.
+                </p>
+              </div>
+
+              <!-- Chart Controls -->
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <div class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
+                  <button id="scaleLogBtn" onclick="setAxisScale('log')" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+                    Log Cost
+                  </button>
+                  <button id="scaleLinBtn" onclick="setAxisScale('linear')" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]">
+                    Linear Cost
+                  </button>
+                </div>
+
+                <div class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
+                  <button id="costTaskBtn" onclick="setCostMode('per_task')" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]" title="Weighted average API cost per benchmark task">
+                    $/Task
+                  </button>
+                  <button id="costSuccBtn" onclick="setCostMode('per_success')" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]" title="Quality-adjusted cost: Cost per Task divided by Score accuracy rate">
+                    $/Success
+                  </button>
+                </div>
+
+                <div class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
+                  <button id="scoreRawBtn" onclick="setScoreMode('raw')" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]" title="Official raw percentage score (0-100%)">
+                    Raw Score
+                  </button>
+                  <button id="scoreNormBtn" onclick="setScoreMode('minmax')" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]" title="Rescales each sub-benchmark 0-100 across tested models before weighting">
+                    Normalized
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reasoning Effort Mode Bar -->
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+              <div id="effortModeBadge" class="flex items-center gap-2 text-[var(--muted-foreground)]"></div>
+              <label id="toggleLowerEffortsLabel" class="inline-flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]" title="Available whenever Vals-only benchmarks are set to 0% weight">
+                <input type="checkbox" id="toggleLowerEfforts" checked onchange="updateAll()" class="rounded" />
+                <span>Include lower AA reasoning efforts</span>
+              </label>
+            </div>
+
+            <!-- Interactive SVG Scatter Plot -->
+            <div class="relative mt-3 w-full">
+              <svg id="paretoSvg" viewBox="0 0 820 430" class="w-full h-auto rounded-lg bg-[var(--background)] border border-[var(--border)]"></svg>
+              <div id="chartTooltip" class="hidden fixed z-50 pointer-events-none bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl p-3 shadow-xl text-xs max-w-xs"></div>
+            </div>
+
+            <!-- Legend -->
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+              <div class="flex flex-wrap items-center gap-4">
+                <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-500">
+                  <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block ring-2 ring-emerald-500/30"></span>
+                  Pareto Frontier Model
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>
+                  Proprietary Model (Sub-optimal)
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>
+                  Open-Weights Model
+                </span>
+                <span id="legendLowerEffort" class="hidden inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-blue-500/65 inline-block"></span>
+                  Lower AA Reasoning Effort
+                </span>
+              </div>
+              <span>Tip: Click any model node to inspect its 16 sub-benchmark scores &amp; costs</span>
+            </div>
+          </div>
+
+          <!-- Pareto Frontier Value Proposition Cards -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-[var(--foreground)]">
+                  ★ Active Pareto Frontier: Best Value Proposition at Each Intelligence Tier
+                </h3>
+                <p class="text-xs text-[var(--muted-foreground)]">
+                  Ordered from lowest cost to highest intelligence under your current custom weights, showing marginal cost per +1 point gained.
+                </p>
+              </div>
+              <span id="paretoCountBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-500"></span>
+            </div>
+            <div id="paretoCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </div>
+
+          <!-- Selected Model Deep-Dive Inspector -->
+          <div id="modelInspectorCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm"></div>
+        </div>
+      </div>
+
+      <!-- FULL LEADERBOARD TABLE -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 id="leaderboardTitle" class="text-base font-bold text-[var(--foreground)]">Complete Model Leaderboard &amp; Official Benchmark Comparison (Max Reasoning)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Compares your custom Score &amp; Cost/Task against official Artificial Analysis v5.1 and Vals Index v2.3 standings. Lower-effort AA configurations appear automatically when Vals-only weights are 0%. Click any row to inspect.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <label class="flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]">
+              <input type="checkbox" id="filterParetoOnly" onchange="updateAll()" class="rounded" />
+              <span>Show Pareto Frontier models only</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] uppercase tracking-wider">
+                <th class="py-2.5 px-3 font-semibold">Rank</th>
+                <th class="py-2.5 px-3 font-semibold">Model</th>
+                <th class="py-2.5 px-3 font-semibold">Provider</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Harmonized Score</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Harmonized $/Task</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Quality-Adj $/Success</th>
+                <th class="py-2.5 px-3 font-semibold text-center">Pareto Status</th>
+                <th class="py-2.5 px-3 font-semibold text-right">AA v5.1 Score ($/Task)</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Vals v2.3 Score ($/Test)</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Rank Shift vs AA</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: 12x16 SUB-BENCHMARK SCORE & COST MATRIX -->
+    <div id="tabMatrix" class="hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 id="matrixTitle" class="text-base font-bold text-[var(--foreground)]">Full 12-Model &times; 16-Sub-Benchmark Matrix</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Inspect individual sub-benchmark accuracy scores (%) or estimated API cost per task ($ USD) across every active configuration in Artificial Analysis v5.1 and Vals Index v2.3.
+            </p>
+          </div>
+          <div class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
+            <button id="matrixModeScoreBtn" onclick="setMatrixMode('score')" class="px-3 py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+              Show Accuracy Scores (%)
+            </button>
+            <button id="matrixModeCostBtn" onclick="setMatrixMode('cost')" class="px-3 py-1.5 rounded-md font-medium text-[var(--muted-foreground)]">
+              Show Estimated Cost per Task ($ USD)
+            </button>
+            <button id="matrixModeBothBtn" onclick="setMatrixMode('both')" class="px-3 py-1.5 rounded-md font-medium text-[var(--muted-foreground)]">
+              Show Both (Score &amp; $/Task)
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto custom-scroll">
+          <table id="matrixTable" class="w-full text-left border-collapse text-xs"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: METHODOLOGY & COST HARMONIZATION -->
+    <div id="tabMethodology" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+          <h2 class="text-base font-bold text-[var(--foreground)]">1. Sub-Benchmark Architecture &amp; Max Reasoning Standardization</h2>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Both benchmarks are composite indices, but they weight capabilities and reasoning levels differently:
+          </p>
+          <ul class="text-xs text-[var(--foreground)] space-y-2 list-disc pl-4">
+            <li>
+              <strong>Artificial Analysis Intelligence Index v5.1</strong> divides weight evenly across four 25% pillars:
+              <span class="text-[var(--muted-foreground)]">
+                <strong>Knowledge Work (25%)</strong> [AA-Briefcase v1.1 15%, AutomationBench-AA 1.5 5%, GDP.pdf v1.1 5%],
+                <strong>Coding (25%)</strong> [FrontierCode-AA 2.0 15%, Terminal-Bench 4.1 10%],
+                <strong>Science (25%)</strong> [Terminal-Bench-Science 0.1 15%, FrontierPhysics 10% (replacing CritPt v2 Hard)], and
+                <strong>General (25%)</strong> [AA-Omniscience v1.1 15%, HLE-Diamond 10%].
+              </span>
+            </li>
+            <li>
+              <strong>Vals Index v2.3</strong> weights four professional agentic sectors strictly by their share of U.S. GDP (denominator 15.3):
+              <span class="text-[var(--muted-foreground)]">
+                <strong>Finance (8.0 / 15.3 = 52.29%)</strong> [Finance Agent v2.1 26.14%, EMB v1.1 Excel Modeling 26.14%],
+                <strong>Coding (5.6 / 15.3 = 36.60%)</strong> [Terminal-Bench 4.1 12.20%, Vibe Code Bench v1.1.1 12.20%, Code Migration v1.1 12.20%],
+                <strong>Legal (1.2 / 15.3 = 7.84%)</strong> [Legal Research Bench v2 3.92%, HLAB-Vals-1.1 3.92%], and
+                <strong>Tax (0.5 / 15.3 = 3.27%)</strong> [Tax Agent Bench 3.27%].
+              </span>
+            </li>
+            <li>
+              <strong>Multi-Effort AA Views vs. Max-Effort Harmonized Views:</strong> Artificial Analysis v5.1 publishes lower reasoning effort levels (Low, Medium, High, XHigh) alongside Max effort, whereas Vals Index v2.3 tests strictly at Max reasoning effort. When viewing any Artificial Analysis-only weighting (such as <em>Official AA Index v5.1</em> or <em>AA (No-Sci)</em>, where all Vals-only benchmarks have 0% weight), the chart and Pareto frontier automatically include all 37 AA effort configurations (12 Max + 25 lower efforts scoring at or above our <em>Muse Ember 1.1</em> floor of 37%) to match AA's official multi-effort Pareto curve. Whenever any Vals-only benchmark has positive weight, the dashboard automatically restricts to the 12 Max-effort models for an apples-to-apples comparison.
+            </li>
+            <li>
+              <strong>Why Removing the 25% Science Pillar Shifts the Pareto Frontier:</strong> Models like <em>Muse Wonder Full</em> and <em>DeepSeek V4.1 Flash 1214</em> drop sharply on AA v5.1 due to AA's private Science benchmarks (<em>TB-Science 0.1</em>, <em>FrontierPhysics</em>) and <em>HLE-Diamond</em>, while remaining highly competitive on enterprise workflows in Vals v2.3. Zeroing out Science elevates <strong>GPT-6.3 Astra</strong> to #1 overall (65.94% @ $13.45/task) ahead of <strong>Claude Fable 5.2</strong> (65.84% @ $25.31/task), with <strong>DeepSeek V4.1 Flash 1214</strong> ($0.91/task), <strong>Gemini Helium</strong> ($2.75/task), and <strong>Gemini 4 Neon</strong> ($7.35/task) anchoring the open-weights and mid-tier Pareto frontier.
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+          <h2 class="text-base font-bold text-[var(--foreground)]">2. Solving the Cost-per-Task Harmonization Challenge</h2>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Why does a model like <strong>GPT-6.3 Astra (Max)</strong> have a published cost of <strong>$8.06/task</strong> on Artificial Analysis v5.1, but <strong>$19.70/test</strong> on Vals Index v2.3?
+          </p>
+          <ul class="text-xs text-[var(--foreground)] space-y-2 list-disc pl-4">
+            <li>
+              <strong>Both indices define composite cost as a weighted average of single-task costs:</strong>
+              <div class="my-1.5 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs">
+                Cost_Composite(m) = &Sigma;_k ( w_k / &Sigma; w ) &times; Cost_Per_Task(k, m)
+              </div>
+              where <code>Cost_Per_Task(k, m) = (Total Input, Cache &amp; Output/Reasoning Cost on Benchmark k) / Task_Count(k)</code>.
+            </li>
+            <li>
+              <strong>Agentic vs. Single-Turn Token Asymmetry:</strong> In AA v5.1, long-horizon agentic evaluations (<em>AA-Briefcase, AutomationBench-AA 1.5, GDP.pdf v1.1, FrontierCode-AA 2.0, Terminal-Bench 4.1, TB-Science, FrontierPhysics</em>) account for 75% of index weight and consume the vast majority of output/reasoning tokens. Meanwhile, 25% of AA v5.1 weight sits in single-turn tests (<em>AA-Omniscience v1.1</em> and <em>HLE-Diamond</em>), which cost significantly less per question.
+            </li>
+            <li>
+              <strong>Vals v2.3 is 100% Long-Horizon Agentic Workflows:</strong> Every single component of Vals v2.3 involves multi-turn tool-use loops (SEC EDGAR search, spreadsheet modeling, full-stack app building, COBOL migration, legal brief drafting). Thus, Vals v2.3 has zero cheap single-turn trivia questions diluting the average task cost.
+            </li>
+            <li>
+              <strong>Exact Calibration Guarantee:</strong> By decomposing each sub-benchmark <code>k</code> into its empirical token intensity profile (<code>cost_intensity_k</code> based on uncached input, cached context reads, and multi-turn reasoning output) and anchoring <em>Terminal-Bench 4.1</em> across both suites, setting the sliders to <strong>Official AA v5.1</strong> reproduces AA's exact Max-Reasoning Cost/Task ($32.63 Claude Fable 5.2, $8.06 GPT-6.3 Astra, $7.52 Gemini 4 Neon, $3.80 Gemini Helium, $1.14 GPT-6.2 Sol, $1.08 GPT-6.1 Terra, $0.97 DeepSeek V4.1 Flash 1214, $0.09 Muse Ember 1.1) and setting them to <strong>Official Vals v2.3</strong> reproduces Vals's exact Cost/Test ($19.70 GPT-6.3 Astra, $17.93 Claude Fable 5.2, $7.36 Gemini 4 Neon, $3.17 GPT-6.2 Sol, $1.66 Gemini Helium, $0.87 DeepSeek V4.1 Flash 1214, $0.14 Muse Ember 1.1).
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Maintenance & Update Guide Card -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-2.5">
+        <h3 class="text-sm font-bold text-[var(--foreground)]">3. Keeping the Benchmark Updated as Source Leaderboards Evolve</h3>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          All model entries, sub-benchmark schemas, and calibration logic are centralized in <code>scripts/build_dataset.py</code> and documented in <code>UPDATING.md</code>:
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="font-bold text-[var(--foreground)] mb-1">Step 1: Update Source Targets</div>
+            <p class="text-[var(--muted-foreground)]">
+              Add or update a model dict in <code>scripts/build_dataset.py</code> with its Max-Reasoning <code>aa_target_score</code>, <code>aa_target_cost</code>, <code>vals_target_score</code>, <code>vals_target_cost</code>, and known sub-benchmark scores.
+            </p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="font-bold text-[var(--foreground)] mb-1">Step 2: Run One-Click Sync</div>
+            <p class="text-[var(--muted-foreground)]">
+              Run <code>python scripts/update_all.py</code> to auto-calibrate sub-benchmark scores/costs, regenerate <code>data/benchmark_data.json</code>, sync <code>index.html</code>, and export <code>data/harmonized_leaderboard.csv</code>.
+            </p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="font-bold text-[var(--foreground)] mb-1">Step 3: Verify Pareto Frontiers</div>
+            <p class="text-[var(--muted-foreground)]">
+              <code>scripts/test_pareto_frontiers.py</code> automatically asserts that the Official AA and Official Vals presets match their published scores, costs, and Pareto frontiers.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Benchmark Reference Table -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+        <h3 class="text-sm font-bold text-[var(--foreground)] mb-3">Complete Sub-Benchmark Reference &amp; Token Profile Table</h3>
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] uppercase tracking-wider">
+                <th class="py-2 px-3">Sub-Benchmark</th>
+                <th class="py-2 px-3">Source Suite</th>
+                <th class="py-2 px-3">Pillar</th>
+                <th class="py-2 px-3 text-right">Tasks</th>
+                <th class="py-2 px-3 text-right">AA v5.1 Weight</th>
+                <th class="py-2 px-3 text-right">Vals v2.3 Weight</th>
+                <th class="py-2 px-3 text-right">Default (No-Sci)</th>
+                <th class="py-2 px-3 text-right">Avg Input / Cache / Out Tokens</th>
+                <th class="py-2 px-3">Description</th>
+              </tr>
+            </thead>
+            <tbody id="methodologyBenchTable" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const VALS_DENOM = 15.3;
+
+    const SUB_BENCHMARKS = [
+      {
+            "id": "aa_briefcase",
+            "name": "AA-Briefcase v1.1",
+            "short_name": "AA-Briefcase",
+            "source": "Artificial Analysis",
+            "category": "Knowledge Work",
+            "aa_weight": 15.0,
+            "vals_weight": 0.0,
+            "default_harmonized_weight": 14.0,
+            "tasks": 91,
+            "is_agentic": true,
+            "cost_intensity": 1.38,
+            "avg_input_tokens_k": 420,
+            "avg_cached_tokens_k": 1850,
+            "avg_output_tokens_k": 95,
+            "description": "Long-horizon agentic business workflows generating spreadsheets, presentations, and executive memos across 4 scenarios (91 tasks)."
+      },
+      {
+            "id": "automation_bench",
+            "name": "AutomationBench-AA 1.5",
+            "short_name": "AutomationBench 1.5",
+            "source": "Artificial Analysis",
+            "category": "Knowledge Work",
+            "aa_weight": 5.0,
+            "vals_weight": 0.0,
+            "default_harmonized_weight": 5.0,
+            "tasks": 657,
+            "is_agentic": true,
+            "cost_intensity": 0.68,
+            "avg_input_tokens_k": 195,
+            "avg_cached_tokens_k": 680,
+            "avg_output_tokens_k": 45,
+            "description": "Upgraded in AA v5.1 (from 1.0.6): stateful multi-step SaaS workflow automation across enterprise apps (Salesforce, Slack, Gmail) via REST APIs."
+      },
+      {
+            "id": "gdp_pdf",
+            "name": "GDP.pdf v1.1",
+            "short_name": "GDP.pdf v1.1",
+            "source": "Artificial Analysis",
+            "category": "Knowledge Work",
+            "aa_weight": 5.0,
+            "vals_weight": 0.0,
+            "default_harmonized_weight": 5.0,
+            "tasks": 100,
+            "is_agentic": true,
+            "cost_intensity": 0.55,
+            "avg_input_tokens_k": 210,
+            "avg_cached_tokens_k": 720,
+            "avg_output_tokens_k": 32,
+            "description": "Upgraded in AA v5.1 (from v1.0): agentic document comprehension and reconciliation directly on visually dense professional PDFs (All-pass Rate)."
+      },
+      {
+            "id": "frontier_code",
+            "name": "FrontierCode-AA 2.0",
+            "short_name": "FrontierCode 2.0",
+            "source": "Artificial Analysis",
+            "category": "Coding",
+            "aa_weight": 15.0,
+            "vals_weight": 0.0,
+            "default_harmonized_weight": 12.0,
+            "tasks": 132,
+            "is_agentic": true,
+            "cost_intensity": 1.65,
+            "avg_input_tokens_k": 510,
+            "avg_cached_tokens_k": 2400,
+            "avg_output_tokens_k": 115,
+            "description": "Repository-level software engineering evaluated on whether open-source maintainers would merge the pull request (132 tasks)."
+      },
+      {
+            "id": "terminal_bench",
+            "name": "Terminal-Bench 4.1",
+            "short_name": "Terminal-Bench 4.1",
+            "source": "Both (AA & Vals)",
+            "category": "Coding",
+            "aa_weight": 10.0,
+            "vals_weight": 12.200435729847493,
+            "default_harmonized_weight": 12.0,
+            "tasks": 89,
+            "is_agentic": true,
+            "cost_intensity": 1.28,
+            "avg_input_tokens_k": 390,
+            "avg_cached_tokens_k": 1950,
+            "avg_output_tokens_k": 88,
+            "description": "Shared benchmark in both AA v5.1 and Vals v2.3 measuring multi-step CLI, sysadmin, security, and software engineering in a live terminal (89 tasks)."
+      },
+      {
+            "id": "vibe_code",
+            "name": "Vibe Code Bench v1.1.1",
+            "short_name": "Vibe Code v1.1.1",
+            "source": "Vals Index",
+            "category": "Coding",
+            "aa_weight": 0.0,
+            "vals_weight": 12.200435729847493,
+            "default_harmonized_weight": 8.0,
+            "tasks": 75,
+            "is_agentic": true,
+            "cost_intensity": 1.05,
+            "avg_input_tokens_k": 460,
+            "avg_cached_tokens_k": 2100,
+            "avg_output_tokens_k": 105,
+            "description": "End-to-end full-stack web application building, UI craftsmanship, and interactive verification from natural language prompts."
+      },
+      {
+            "id": "code_migration",
+            "name": "Code Migration v1.1",
+            "short_name": "Code Migration",
+            "source": "Vals Index",
+            "category": "Coding",
+            "aa_weight": 0.0,
+            "vals_weight": 12.200435729847493,
+            "default_harmonized_weight": 6.0,
+            "tasks": 60,
+            "is_agentic": true,
+            "cost_intensity": 1.22,
+            "avg_input_tokens_k": 540,
+            "avg_cached_tokens_k": 2600,
+            "avg_output_tokens_k": 122,
+            "description": "Porting legacy codebases and multi-file projects across programming languages, including COBOL modernization."
+      },
+      {
+            "id": "finance_agent",
+            "name": "Finance Agent v2.1",
+            "short_name": "Finance Agent",
+            "source": "Vals Index",
+            "category": "Finance, Legal & Tax",
+            "aa_weight": 0.0,
+            "vals_weight": 26.143790849673206,
+            "default_harmonized_weight": 10.0,
+            "tasks": 120,
+            "is_agentic": true,
+            "cost_intensity": 0.94,
+            "avg_input_tokens_k": 480,
+            "avg_cached_tokens_k": 2250,
+            "avg_output_tokens_k": 92,
+            "description": "Multi-step corporate financial analyst research, SEC EDGAR 10-K/10-Q parsing, variance analysis, and quantitative retrieval."
+      },
+      {
+            "id": "emb_excel",
+            "name": "EMB v1.1 (Excel Modeling)",
+            "short_name": "EMB v1.1 (Excel)",
+            "source": "Vals Index",
+            "category": "Finance, Legal & Tax",
+            "aa_weight": 0.0,
+            "vals_weight": 26.143790849673206,
+            "default_harmonized_weight": 10.0,
+            "tasks": 85,
+            "is_agentic": true,
+            "cost_intensity": 1.08,
+            "avg_input_tokens_k": 520,
+            "avg_cached_tokens_k": 2450,
+            "avg_output_tokens_k": 110,
+            "description": "Constructing and auditing institutional-grade 3-statement financial models, DCFs, and LBOs in spreadsheets."
+      },
+      {
+            "id": "legal_research",
+            "name": "Legal Research Bench v2",
+            "short_name": "Legal Research v2",
+            "source": "Vals Index",
+            "category": "Finance, Legal & Tax",
+            "aa_weight": 0.0,
+            "vals_weight": 3.9215686274509802,
+            "default_harmonized_weight": 3.0,
+            "tasks": 104,
+            "is_agentic": true,
+            "cost_intensity": 0.82,
+            "avg_input_tokens_k": 410,
+            "avg_cached_tokens_k": 1900,
+            "avg_output_tokens_k": 78,
+            "description": "Upgraded in Vals v2.3: grounded case-law, statutory, and multi-jurisdictional legal research evaluated against expert citation rubrics."
+      },
+      {
+            "id": "hlab_legal",
+            "name": "HLAB-Vals-1.1 (Harvey Legal)",
+            "short_name": "HLAB-Vals-1.1",
+            "source": "Vals Index",
+            "category": "Finance, Legal & Tax",
+            "aa_weight": 0.0,
+            "vals_weight": 3.9215686274509802,
+            "default_harmonized_weight": 2.0,
+            "tasks": 60,
+            "is_agentic": true,
+            "cost_intensity": 1.32,
+            "avg_input_tokens_k": 580,
+            "avg_cached_tokens_k": 2800,
+            "avg_output_tokens_k": 125,
+            "description": "Harvey Legal Agent Benchmark testing long-horizon legal work product creation, contract review, and deal diligence."
+      },
+      {
+            "id": "tax_agent",
+            "name": "Tax Agent Bench",
+            "short_name": "Tax Agent",
+            "source": "Vals Index",
+            "category": "Finance, Legal & Tax",
+            "aa_weight": 0.0,
+            "vals_weight": 3.2679738562091507,
+            "default_harmonized_weight": 2.0,
+            "tasks": 90,
+            "is_agentic": true,
+            "cost_intensity": 0.88,
+            "avg_input_tokens_k": 440,
+            "avg_cached_tokens_k": 2050,
+            "avg_output_tokens_k": 86,
+            "description": "Research-grade US corporate tax compliance, IRC code interpretation, and multi-state tax advisory scenarios."
+      },
+      {
+            "id": "aa_omniscience",
+            "name": "AA-Omniscience v1.1",
+            "short_name": "AA-Omniscience",
+            "source": "Artificial Analysis",
+            "category": "General & Reasoning",
+            "aa_weight": 15.0,
+            "vals_weight": 0.0,
+            "default_harmonized_weight": 7.0,
+            "tasks": 600,
+            "is_agentic": false,
+            "cost_intensity": 0.06,
+            "avg_input_tokens_k": 4,
+            "avg_cached_tokens_k": 0,
+            "avg_output_tokens_k": 6,
+            "description": "Cross-domain factual accuracy (10% AA weight) and non-hallucination/calibration (5% AA weight), penalizing uncalibrated guessing."
+      },
+      {
+            "id": "hle_diamond",
+            "name": "HLE-Diamond",
+            "short_name": "HLE-Diamond",
+            "source": "Artificial Analysis",
+            "category": "General & Reasoning",
+            "aa_weight": 10.0,
+            "vals_weight": 0.0,
+            "default_harmonized_weight": 4.0,
+            "tasks": 1000,
+            "is_agentic": false,
+            "cost_intensity": 0.28,
+            "avg_input_tokens_k": 6,
+            "avg_cached_tokens_k": 0,
+            "avg_output_tokens_k": 28,
+            "description": "Humanity's Last Exam (Diamond 1,000-question subset) testing frontier multi-disciplinary reasoning and specialized knowledge."
+      },
+      {
+            "id": "terminal_bench_science",
+            "name": "Terminal-Bench-Science 0.1",
+            "short_name": "TB-Science 0.1",
+            "source": "Artificial Analysis",
+            "category": "Science",
+            "aa_weight": 15.0,
+            "vals_weight": 0.0,
+            "default_harmonized_weight": 0.0,
+            "tasks": 70,
+            "is_agentic": true,
+            "cost_intensity": 1.42,
+            "avg_input_tokens_k": 430,
+            "avg_cached_tokens_k": 2000,
+            "avg_output_tokens_k": 98,
+            "description": "Agentic scientific research workflows across computational biology, chemistry, earth science, and physics in a terminal (70 tasks)."
+      },
+      {
+            "id": "frontier_physics",
+            "name": "FrontierPhysics",
+            "short_name": "FrontierPhysics",
+            "source": "Artificial Analysis",
+            "category": "Science",
+            "aa_weight": 10.0,
+            "vals_weight": 0.0,
+            "default_harmonized_weight": 0.0,
+            "tasks": 54,
+            "is_agentic": true,
+            "cost_intensity": 1.55,
+            "avg_input_tokens_k": 480,
+            "avg_cached_tokens_k": 2200,
+            "avg_output_tokens_k": 110,
+            "description": "New in AA v5.1 (replacing CritPt v2 Hard): end-to-end agentic physics research benchmark (BenchFlow) covering literature review, simulation/analysis, and manuscript submission (54 tasks)."
+      }
+];
+
+    const MODELS = [
+      {
+            "id": "claude_fable_5_2_max",
+            "name": "Claude Fable 5.2 (Max)",
+            "short_name": "Claude Fable 5.2",
+            "family": "Claude Fable 5.2",
+            "effort": "Max",
+            "is_max_effort": true,
+            "aa_only": false,
+            "provider": "Anthropic",
+            "tier": "Frontier Flagship",
+            "open_weights": false,
+            "price_input_1m": 8.0,
+            "price_cached_1m": 0.2,
+            "price_output_1m": 40.0,
+            "aa_target_score": 62.0,
+            "aa_target_cost": 32.63,
+            "vals_target_score": 70.35,
+            "vals_target_cost": 17.93,
+            "scores": {
+                  "aa_briefcase": 64.36,
+                  "automation_bench": 81.3,
+                  "gdp_pdf": 44.4,
+                  "frontier_code": 49.0,
+                  "terminal_bench": 65.15,
+                  "aa_omniscience": 66.37,
+                  "hle_diamond": 80.0,
+                  "terminal_bench_science": 73.0,
+                  "frontier_physics": 32.9,
+                  "vibe_code": 93.77,
+                  "code_migration": 75.4,
+                  "finance_agent": 69.47,
+                  "emb_excel": 77.38,
+                  "legal_research": 46.15,
+                  "hlab_legal": 13.03,
+                  "tax_agent": 32.09
+            },
+            "costs": {
+                  "terminal_bench": 29.8561,
+                  "aa_briefcase": 44.4184,
+                  "automation_bench": 21.8873,
+                  "gdp_pdf": 17.7029,
+                  "frontier_code": 53.1088,
+                  "aa_omniscience": 1.9312,
+                  "hle_diamond": 9.0124,
+                  "terminal_bench_science": 45.7058,
+                  "frontier_physics": 49.8901,
+                  "vibe_code": 16.3466,
+                  "code_migration": 18.9931,
+                  "finance_agent": 14.6341,
+                  "emb_excel": 16.8136,
+                  "legal_research": 12.7659,
+                  "hlab_legal": 20.55,
+                  "tax_agent": 13.7
+            }
+      },
+      {
+            "id": "gpt_6_3_astra_max",
+            "name": "GPT-6.3 Astra (Max)",
+            "short_name": "GPT-6.3 Astra",
+            "family": "GPT-6.3 Astra",
+            "effort": "Max",
+            "is_max_effort": true,
+            "aa_only": false,
+            "provider": "OpenAI",
+            "tier": "Frontier Pareto Leader",
+            "open_weights": false,
+            "price_input_1m": 8.0,
+            "price_cached_1m": 0.4,
+            "price_output_1m": 40.0,
+            "aa_target_score": 61.0,
+            "aa_target_cost": 8.06,
+            "vals_target_score": 71.74,
+            "vals_target_cost": 19.7,
+            "scores": {
+                  "aa_briefcase": 62.7,
+                  "automation_bench": 82.4,
+                  "gdp_pdf": 47.6,
+                  "frontier_code": 47.8,
+                  "terminal_bench": 71.72,
+                  "aa_omniscience": 57.69,
+                  "hle_diamond": 74.0,
+                  "terminal_bench_science": 79.0,
+                  "frontier_physics": 28.5,
+                  "vibe_code": 85.22,
+                  "code_migration": 89.62,
+                  "finance_agent": 65.95,
+                  "emb_excel": 78.23,
+                  "legal_research": 58.17,
+                  "hlab_legal": 17.08,
+                  "tax_agent": 31.03
+            },
+            "costs": {
+                  "terminal_bench": 13.6971,
+                  "aa_briefcase": 10.0246,
+                  "automation_bench": 4.9396,
+                  "gdp_pdf": 3.9953,
+                  "frontier_code": 11.9859,
+                  "aa_omniscience": 0.4358,
+                  "hle_diamond": 2.034,
+                  "terminal_bench_science": 10.3151,
+                  "frontier_physics": 11.2594,
+                  "vibe_code": 20.6273,
+                  "code_migration": 23.9669,
+                  "finance_agent": 18.4663,
+                  "emb_excel": 21.2166,
+                  "legal_research": 16.1089,
+                  "hlab_legal": 25.9314,
+                  "tax_agent": 17.2876
+            }
+      },
+      {
+            "id": "gemini_4_neon_xhigh",
+            "name": "Gemini 4 Neon (XHigh)",
+            "short_name": "Gemini 4 Neon",
+            "family": "Gemini 4 Neon",
+            "effort": "XHigh",
+            "is_max_effort": true,
+            "aa_only": false,
+            "provider": "Google DeepMind",
+            "tier": "Frontier Pareto Leader",
+            "open_weights": false,
+            "price_input_1m": 3.0,
+            "price_cached_1m": 0.15,
+            "price_output_1m": 15.0,
+            "aa_target_score": 59.0,
+            "aa_target_cost": 7.52,
+            "vals_target_score": 69.76,
+            "vals_target_cost": 7.36,
+            "scores": {
+                  "aa_briefcase": 70.09,
+                  "automation_bench": 89.3,
+                  "gdp_pdf": 41.0,
+                  "frontier_code": 44.4,
+                  "terminal_bench": 63.6,
+                  "aa_omniscience": 59.08,
+                  "hle_diamond": 71.3,
+                  "terminal_bench_science": 70.0,
+                  "frontier_physics": 24.6,
+                  "vibe_code": 93.7,
+                  "code_migration": 64.65,
+                  "finance_agent": 68.56,
+                  "emb_excel": 76.46,
+                  "legal_research": 56.25,
+                  "hlab_legal": 19.58,
+                  "tax_agent": 54.89
+            },
+            "costs": {
+                  "terminal_bench": 8.217,
+                  "aa_briefcase": 10.0365,
+                  "automation_bench": 4.9455,
+                  "gdp_pdf": 4.0001,
+                  "frontier_code": 12.0002,
+                  "aa_omniscience": 0.4364,
+                  "hle_diamond": 2.0364,
+                  "terminal_bench_science": 10.3275,
+                  "frontier_physics": 11.2729,
+                  "vibe_code": 7.2737,
+                  "code_migration": 8.4514,
+                  "finance_agent": 6.5117,
+                  "emb_excel": 7.4816,
+                  "legal_research": 5.6804,
+                  "hlab_legal": 9.1441,
+                  "tax_agent": 6.0961
+            }
+      },
+      {
+            "id": "gemini_4_carbon_high",
+            "name": "Gemini 4 Carbon (High)",
+            "short_name": "Gemini 4 Carbon",
+            "family": "Gemini 4 Carbon",
+            "effort": "High",
+            "is_max_effort": true,
+            "aa_only": false,
+            "provider": "Google DeepMind",
+            "tier": "Frontier Flagship",
+            "open_weights": false,
+            "price_input_1m": 4.0,
+            "price_cached_1m": 0.2,
+            "price_output_1m": 20.0,
+            "aa_target_score": 55.0,
+            "aa_target_cost": 8.8,
+            "vals_target_score": 69.27,
+            "vals_target_cost": 10.51,
+            "scores": {
+                  "aa_briefcase": 61.3,
+                  "automation_bench": 77.5,
+                  "gdp_pdf": 41.4,
+                  "frontier_code": 41.8,
+                  "terminal_bench": 66.0,
+                  "aa_omniscience": 60.4,
+                  "hle_diamond": 69.1,
+                  "terminal_bench_science": 65.0,
+                  "frontier_physics": 12.7,
+                  "vibe_code": 89.06,
+                  "code_migration": 68.29,
+                  "finance_agent": 67.16,
+                  "emb_excel": 76.47,
+                  "legal_research": 55.77,
+                  "hlab_legal": 17.5,
+                  "tax_agent": 48.86
+            },
+            "costs": {
+                  "terminal_bench": 10.4011,
+                  "aa_briefcase": 11.6273,
+                  "automation_bench": 5.7293,
+                  "gdp_pdf": 4.634,
+                  "frontier_code": 13.9021,
+                  "aa_omniscience": 0.5055,
+                  "hle_diamond": 2.3591,
+                  "terminal_bench_science": 11.9642,
+                  "frontier_physics": 13.0595,
+                  "vibe_code": 10.5729,
+                  "code_migration": 12.2847,
+                  "finance_agent": 9.4652,
+                  "emb_excel": 10.8749,
+                  "legal_research": 8.2569,
+                  "hlab_legal": 13.2916,
+                  "tax_agent": 8.8611
+            }
+      },
+      {
+            "id": "claude_opus_5_5_max",
+            "name": "Claude Opus 5.5 (Max)",
+            "short_name": "Claude Opus 5.5",
+            "family": "Claude Opus 5.5",
+            "effort": "Max",
+            "is_max_effort": true,
+            "aa_only": false,
+            "provider": "Anthropic",
+            "tier": "Frontier Flagship",
+            "open_weights": false,
+            "price_input_1m": 4.0,
+            "price_cached_1m": 0.4,
+            "price_output_1m": 20.0,
+            "aa_target_score": 55.0,
+            "aa_target_cost": 12.22,
+            "vals_target_score": 68.6,
+            "vals_target_cost": 24.93,
+            "scores": {
+                  "aa_briefcase": 66.05,
+                  "automation_bench": 64.7,
+                  "gdp_pdf": 39.4,
+                  "frontier_code": 47.0,
+                  "terminal_bench": 60.0,
+                  "aa_omniscience": 58.65,
+                  "hle_diamond": 68.0,
+                  "terminal_bench_science": 59.0,
+                  "frontier_physics": 23.9,
+                  "vibe_code": 88.4,
+                  "code_migration": 72.26,
+                  "finance_agent": 68.4,
+                  "emb_excel": 74.2,
+                  "legal_research": 52.4,
+                  "hlab_legal": 21.0,
+                  "tax_agent": 46.5
+            },
+            "costs": {
+                  "terminal_bench": 18.7223,
+                  "aa_briefcase": 15.5048,
+                  "automation_bench": 7.64,
+                  "gdp_pdf": 6.1795,
+                  "frontier_code": 18.5384,
+                  "aa_omniscience": 0.6741,
+                  "hle_diamond": 3.1459,
+                  "terminal_bench_science": 15.9542,
+                  "frontier_physics": 17.4148,
+                  "vibe_code": 25.9096,
+                  "code_migration": 30.1044,
+                  "finance_agent": 23.1953,
+                  "emb_excel": 26.6498,
+                  "legal_research": 20.2341,
+                  "hlab_legal": 32.572,
+                  "tax_agent": 21.7147
+            }
+      },
+      {
+            "id": "claude_sonnet_5_5_max",
+            "name": "Claude Sonnet 5.5 (Max)",
+            "short_name": "Claude Sonnet 5.5",
+            "family": "Claude Sonnet 5.5",
+            "effort": "Max",
+            "is_max_effort": true,
+            "aa_only": false,
+            "provider": "Anthropic",
+            "tier": "Frontier Flagship",
+            "open_weights": false,
+            "price_input_1m": 2.0,
+            "price_cached_1m": 0.1,
+            "price_output_1m": 10.0,
+            "aa_target_score": 52.0,
+            "aa_target_cost": 12.25,
+            "vals_target_score": 69.67,
+            "vals_target_cost": 16.17,
+            "scores": {
+                  "aa_briefcase": 64.66,
+                  "automation_bench": 69.3,
+                  "gdp_pdf": 44.6,
+                  "frontier_code": 42.6,
+                  "terminal_bench": 65.0,
+                  "aa_omniscience": 54.17,
+                  "hle_diamond": 53.0,
+                  "terminal_bench_science": 53.0,
+                  "frontier_physics": 23.4,
+                  "vibe_code": 90.2,
+                  "code_migration": 70.01,
+                  "finance_agent": 69.2,
+                  "emb_excel": 75.8,
+                  "legal_research": 51.8,
+                  "hlab_legal": 19.8,
+                  "tax_agent": 45.2
+            },
+            "costs": {
+                  "terminal_bench": 15.1163,
+                  "aa_briefcase": 16.0901,
+                  "automation_bench": 7.9284,
+                  "gdp_pdf": 6.4127,
+                  "frontier_code": 19.2381,
+                  "aa_omniscience": 0.6996,
+                  "hle_diamond": 3.2647,
+                  "terminal_bench_science": 16.5564,
+                  "frontier_physics": 18.0722,
+                  "vibe_code": 16.3904,
+                  "code_migration": 19.0441,
+                  "finance_agent": 14.6733,
+                  "emb_excel": 16.8587,
+                  "legal_research": 12.8001,
+                  "hlab_legal": 20.6051,
+                  "tax_agent": 13.7367
+            }
+      },
+      {
+            "id": "gemini_helium_xhigh",
+            "name": "Gemini Helium (XHigh)",
+            "short_name": "Gemini Helium",
+            "family": "Gemini Helium",
+            "effort": "XHigh",
+            "is_max_effort": true,
+            "aa_only": false,
+            "provider": "Google DeepMind",
+            "tier": "Frontier High-Efficiency",
+            "open_weights": false,
+            "price_input_1m": 1.5,
+            "price_cached_1m": 0.075,
+            "price_output_1m": 7.5,
+            "aa_target_score": 55.0,
+            "aa_target_cost": 3.8,
+            "vals_target_score": 63.55,
+            "vals_target_cost": 1.662,
+            "scores": {
+                  "aa_briefcase": 73.37,
+                  "automation_bench": 85.2,
+                  "gdp_pdf": 37.4,
+                  "frontier_code": 40.0,
+                  "terminal_bench": 46.97,
+                  "aa_omniscience": 65.38,
+                  "hle_diamond": 65.0,
+                  "terminal_bench_science": 59.0,
+                  "frontier_physics": 20.1,
+                  "vibe_code": 74.88,
+                  "code_migration": 63.2,
+                  "finance_agent": 65.24,
+                  "emb_excel": 73.87,
+                  "legal_research": 62.02,
+                  "hlab_legal": 18.33,
+                  "tax_agent": 44.47
+            },
+            "costs": {
+                  "terminal_bench": 3.3006,
+                  "aa_briefcase": 5.1992,
+                  "automation_bench": 2.562,
+                  "gdp_pdf": 2.0722,
+                  "frontier_code": 6.2165,
+                  "aa_omniscience": 0.2261,
+                  "hle_diamond": 1.0549,
+                  "terminal_bench_science": 5.35,
+                  "frontier_physics": 5.8397,
+                  "vibe_code": 1.4408,
+                  "code_migration": 1.6741,
+                  "finance_agent": 1.2898,
+                  "emb_excel": 1.482,
+                  "legal_research": 1.1252,
+                  "hlab_legal": 1.8113,
+                  "tax_agent": 1.2075
+            }
+      },
+      {
+            "id": "gpt_6_2_sol_max",
+            "name": "GPT-6.2 Sol (Max)",
+            "short_name": "GPT-6.2 Sol",
+            "family": "GPT-6.2 Sol",
+            "effort": "Max",
+            "is_max_effort": true,
+            "aa_only": false,
+            "provider": "OpenAI",
+            "tier": "Frontier Pareto Leader",
+            "open_weights": false,
+            "price_input_1m": 2.0,
+            "price_cached_1m": 0.2,
+            "price_output_1m": 10.0,
+            "aa_target_score": 54.0,
+            "aa_target_cost": 1.14,
+            "vals_target_score": 65.0,
+            "vals_target_cost": 3.17,
+            "scores": {
+                  "aa_briefcase": 59.21,
+                  "automation_bench": 68.9,
+                  "gdp_pdf": 45.0,
+                  "frontier_code": 44.4,
+                  "terminal_bench": 60.0,
+                  "aa_omniscience": 53.22,
+                  "hle_diamond": 64.0,
+                  "terminal_bench_science": 68.0,
+                  "frontier_physics": 21.8,
+                  "vibe_code": 86.2,
+                  "code_migration": 58.09,
+                  "finance_agent": 65.2,
+                  "emb_excel": 74.29,
+                  "legal_research": 44.5,
+                  "hlab_legal": 15.0,
+                  "tax_agent": 39.0
+            },
+            "costs": {
+                  "terminal_bench": 2.0961,
+                  "aa_briefcase": 1.3941,
+                  "automation_bench": 0.6869,
+                  "gdp_pdf": 0.5556,
+                  "frontier_code": 1.6668,
+                  "aa_omniscience": 0.0606,
+                  "hle_diamond": 0.2829,
+                  "terminal_bench_science": 1.4345,
+                  "frontier_physics": 1.5658,
+                  "vibe_code": 3.3343,
+                  "code_migration": 3.8741,
+                  "finance_agent": 2.985,
+                  "emb_excel": 3.4295,
+                  "legal_research": 2.6039,
+                  "hlab_legal": 4.1917,
+                  "tax_agent": 2.7944
+            }
+      },
+      {
+            "id": "muse_wonder_full",
+            "name": "Muse Wonder Full (Max)",
+            "short_name": "Muse Wonder Full",
+            "family": "Muse Wonder Full",
+            "effort": "Max",
+            "is_max_effort": true,
+            "aa_only": false,
+            "provider": "Meta",
+            "tier": "Frontier Agentic",
+            "open_weights": false,
+            "price_input_1m": 4.0,
+            "price_cached_1m": 0.2,
+            "price_output_1m": 20.0,
+            "aa_target_score": 46.0,
+            "aa_target_cost": 7.83,
+            "vals_target_score": 64.67,
+            "vals_target_cost": 6.81,
+            "scores": {
+                  "aa_briefcase": 62.71,
+                  "automation_bench": 66.8,
+                  "gdp_pdf": 50.0,
+                  "frontier_code": 35.0,
+                  "terminal_bench": 55.0,
+                  "aa_omniscience": 53.22,
+                  "hle_diamond": 49.0,
+                  "terminal_bench_science": 37.0,
+                  "frontier_physics": 15.7,
+                  "vibe_code": 86.8,
+                  "code_migration": 63.56,
+                  "finance_agent": 64.5,
+                  "emb_excel": 72.8,
+                  "legal_research": 46.5,
+                  "hlab_legal": 15.2,
+                  "tax_agent": 39.8
+            },
+            "costs": {
+                  "terminal_bench": 8.2025,
+                  "aa_briefcase": 10.5032,
+                  "automation_bench": 5.1755,
+                  "gdp_pdf": 4.1861,
+                  "frontier_code": 12.5582,
+                  "aa_omniscience": 0.4567,
+                  "hle_diamond": 2.1311,
+                  "terminal_bench_science": 10.8076,
+                  "frontier_physics": 11.7971,
+                  "vibe_code": 6.6465,
+                  "code_migration": 7.7226,
+                  "finance_agent": 5.9502,
+                  "emb_excel": 6.8364,
+                  "legal_research": 5.1906,
+                  "hlab_legal": 8.3556,
+                  "tax_agent": 5.5704
+            }
+      },
+      {
+            "id": "gpt_6_1_terra_max",
+            "name": "GPT-6.1 Terra (Max)",
+            "short_name": "GPT-6.1 Terra",
+            "family": "GPT-6.1 Terra",
+            "effort": "Max",
+            "is_max_effort": true,
+            "aa_only": false,
+            "provider": "OpenAI",
+            "tier": "Efficiency Pareto Leader",
+            "open_weights": false,
+            "price_input_1m": 1.0,
+            "price_cached_1m": 0.1,
+            "price_output_1m": 5.0,
+            "aa_target_score": 47.0,
+            "aa_target_cost": 1.08,
+            "vals_target_score": 59.84,
+            "vals_target_cost": 2.93,
+            "scores": {
+                  "aa_briefcase": 54.49,
+                  "automation_bench": 64.0,
+                  "gdp_pdf": 42.6,
+                  "frontier_code": 38.0,
+                  "terminal_bench": 56.0,
+                  "aa_omniscience": 48.58,
+                  "hle_diamond": 47.0,
+                  "terminal_bench_science": 58.0,
+                  "frontier_physics": 15.1,
+                  "vibe_code": 84.0,
+                  "code_migration": 60.48,
+                  "finance_agent": 55.96,
+                  "emb_excel": 73.33,
+                  "legal_research": 25.96,
+                  "hlab_legal": 1.67,
+                  "tax_agent": 15.17
+            },
+            "costs": {
+                  "terminal_bench": 1.9555,
+                  "aa_briefcase": 1.3253,
+                  "automation_bench": 0.653,
+                  "gdp_pdf": 0.5282,
+                  "frontier_code": 1.5845,
+                  "aa_omniscience": 0.0576,
+                  "hle_diamond": 0.2689,
+                  "terminal_bench_science": 1.3636,
+                  "frontier_physics": 1.4885,
+                  "vibe_code": 3.0793,
+                  "code_migration": 3.5779,
+                  "finance_agent": 2.7567,
+                  "emb_excel": 3.1673,
+                  "legal_research": 2.4048,
+                  "hlab_legal": 3.8711,
+                  "tax_agent": 2.5808
+            }
+      },
+      {
+            "id": "muse_ember_1_1_max",
+            "name": "Muse Ember 1.1 (Max)",
+            "short_name": "Muse Ember 1.1",
+            "family": "Muse Ember 1.1",
+            "effort": "Max",
+            "is_max_effort": true,
+            "aa_only": false,
+            "provider": "Meta",
+            "tier": "Efficiency Pareto Leader",
+            "open_weights": false,
+            "price_input_1m": 0.07,
+            "price_cached_1m": 0.002,
+            "price_output_1m": 0.35,
+            "aa_target_score": 37.0,
+            "aa_target_cost": 0.0882,
+            "vals_target_score": 61.72,
+            "vals_target_cost": 0.142,
+            "scores": {
+                  "aa_briefcase": 57.08,
+                  "automation_bench": 61.4,
+                  "gdp_pdf": 43.4,
+                  "frontier_code": 30.0,
+                  "terminal_bench": 45.96,
+                  "aa_omniscience": 43.01,
+                  "hle_diamond": 29.0,
+                  "terminal_bench_science": 27.0,
+                  "frontier_physics": 7.0,
+                  "vibe_code": 70.94,
+                  "code_migration": 60.48,
+                  "finance_agent": 64.17,
+                  "emb_excel": 73.61,
+                  "legal_research": 47.12,
+                  "hlab_legal": 27.92,
+                  "tax_agent": 34.13
+            },
+            "costs": {
+                  "terminal_bench": 0.1194,
+                  "aa_briefcase": 0.1143,
+                  "automation_bench": 0.0563,
+                  "gdp_pdf": 0.0455,
+                  "frontier_code": 0.1366,
+                  "aa_omniscience": 0.005,
+                  "hle_diamond": 0.0232,
+                  "terminal_bench_science": 0.1176,
+                  "frontier_physics": 0.1283,
+                  "vibe_code": 0.1458,
+                  "code_migration": 0.1694,
+                  "finance_agent": 0.1305,
+                  "emb_excel": 0.15,
+                  "legal_research": 0.1139,
+                  "hlab_legal": 0.1833,
+                  "tax_agent": 0.1222
+            }
+      },
+      {
+            "id": "deepseek_v4_1_flash_1214_max",
+            "name": "DeepSeek V4.1 Flash 1214 (Max)",
+            "short_name": "DeepSeek V4.1 Flash 1214",
+            "family": "DeepSeek V4.1 Flash 1214",
+            "effort": "Max",
+            "is_max_effort": true,
+            "aa_only": false,
+            "provider": "DeepSeek",
+            "tier": "Open-Weights Pareto Leader",
+            "open_weights": true,
+            "price_input_1m": 0.3,
+            "price_cached_1m": 0.006,
+            "price_output_1m": 1.2,
+            "aa_target_score": 38.0,
+            "aa_target_cost": 0.97,
+            "vals_target_score": 61.46,
+            "vals_target_cost": 0.872,
+            "scores": {
+                  "aa_briefcase": 59.75,
+                  "automation_bench": 75.8,
+                  "gdp_pdf": 37.6,
+                  "frontier_code": 28.0,
+                  "terminal_bench": 44.95,
+                  "aa_omniscience": 43.75,
+                  "hle_diamond": 33.0,
+                  "terminal_bench_science": 30.0,
+                  "frontier_physics": 3.1,
+                  "vibe_code": 72.93,
+                  "code_migration": 67.1,
+                  "finance_agent": 65.22,
+                  "emb_excel": 69.31,
+                  "legal_research": 44.23,
+                  "hlab_legal": 15.83,
+                  "tax_agent": 41.77
+            },
+            "costs": {
+                  "terminal_bench": 1.0279,
+                  "aa_briefcase": 1.2994,
+                  "automation_bench": 0.6403,
+                  "gdp_pdf": 0.5179,
+                  "frontier_code": 1.5536,
+                  "aa_omniscience": 0.0565,
+                  "hle_diamond": 0.2636,
+                  "terminal_bench_science": 1.3371,
+                  "frontier_physics": 1.4595,
+                  "vibe_code": 0.8542,
+                  "code_migration": 0.9925,
+                  "finance_agent": 0.7647,
+                  "emb_excel": 0.8786,
+                  "legal_research": 0.6671,
+                  "hlab_legal": 1.0738,
+                  "tax_agent": 0.7159
+            }
+      },
+      {
+            "id": "claude_fable_5_2_xhigh",
+            "name": "Claude Fable 5.2 (XHigh)",
+            "short_name": "Claude Fable 5.2 (XHigh)",
+            "family": "Claude Fable 5.2",
+            "effort": "XHigh",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Anthropic",
+            "tier": "XHigh Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 8.0,
+            "price_cached_1m": 0.2,
+            "price_output_1m": 40.0,
+            "aa_target_score": 59.0,
+            "aa_target_cost": 18.26,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 61.78,
+                  "automation_bench": 78.0,
+                  "gdp_pdf": 42.73,
+                  "frontier_code": 46.34,
+                  "terminal_bench": 62.06,
+                  "aa_omniscience": 63.69,
+                  "hle_diamond": 75.62,
+                  "terminal_bench_science": 68.84,
+                  "frontier_physics": 30.98,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 24.0218,
+                  "automation_bench": 11.8368,
+                  "gdp_pdf": 9.5739,
+                  "frontier_code": 28.7216,
+                  "terminal_bench": 22.281,
+                  "aa_omniscience": 1.0444,
+                  "hle_diamond": 4.874,
+                  "terminal_bench_science": 24.718,
+                  "frontier_physics": 26.9809,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "claude_fable_5_2_high",
+            "name": "Claude Fable 5.2 (High)",
+            "short_name": "Claude Fable 5.2 (High)",
+            "family": "Claude Fable 5.2",
+            "effort": "High",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Anthropic",
+            "tier": "High Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 8.0,
+            "price_cached_1m": 0.2,
+            "price_output_1m": 40.0,
+            "aa_target_score": 58.0,
+            "aa_target_cost": 11.0,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 60.24,
+                  "automation_bench": 76.26,
+                  "gdp_pdf": 41.53,
+                  "frontier_code": 49.1,
+                  "terminal_bench": 60.39,
+                  "aa_omniscience": 62.15,
+                  "hle_diamond": 73.53,
+                  "terminal_bench_science": 66.83,
+                  "frontier_physics": 29.71,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 14.4709,
+                  "automation_bench": 7.1306,
+                  "gdp_pdf": 5.7674,
+                  "frontier_code": 17.3022,
+                  "terminal_bench": 13.4223,
+                  "aa_omniscience": 0.6292,
+                  "hle_diamond": 2.9361,
+                  "terminal_bench_science": 14.8904,
+                  "frontier_physics": 16.2536,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "claude_fable_5_2_medium",
+            "name": "Claude Fable 5.2 (Medium)",
+            "short_name": "Claude Fable 5.2 (Medium)",
+            "family": "Claude Fable 5.2",
+            "effort": "Medium",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Anthropic",
+            "tier": "Medium Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 8.0,
+            "price_cached_1m": 0.2,
+            "price_output_1m": 40.0,
+            "aa_target_score": 54.0,
+            "aa_target_cost": 4.61,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 57.35,
+                  "automation_bench": 72.44,
+                  "gdp_pdf": 39.9,
+                  "frontier_code": 41.95,
+                  "terminal_bench": 56.89,
+                  "aa_omniscience": 59.17,
+                  "hle_diamond": 68.4,
+                  "terminal_bench_science": 62.0,
+                  "frontier_physics": 27.83,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 6.0646,
+                  "automation_bench": 2.9884,
+                  "gdp_pdf": 2.4171,
+                  "frontier_code": 7.2512,
+                  "terminal_bench": 5.6252,
+                  "aa_omniscience": 0.2637,
+                  "hle_diamond": 1.2305,
+                  "terminal_bench_science": 6.2404,
+                  "frontier_physics": 6.8117,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "claude_fable_5_2_low",
+            "name": "Claude Fable 5.2 (Low)",
+            "short_name": "Claude Fable 5.2 (Low)",
+            "family": "Claude Fable 5.2",
+            "effort": "Low",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Anthropic",
+            "tier": "Low Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 8.0,
+            "price_cached_1m": 0.2,
+            "price_output_1m": 40.0,
+            "aa_target_score": 51.0,
+            "aa_target_cost": 3.74,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 54.69,
+                  "automation_bench": 69.05,
+                  "gdp_pdf": 38.17,
+                  "frontier_code": 39.33,
+                  "terminal_bench": 53.78,
+                  "aa_omniscience": 56.41,
+                  "hle_diamond": 64.1,
+                  "terminal_bench_science": 57.94,
+                  "frontier_physics": 25.96,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 4.9202,
+                  "automation_bench": 2.4244,
+                  "gdp_pdf": 1.9609,
+                  "frontier_code": 5.8827,
+                  "terminal_bench": 4.5636,
+                  "aa_omniscience": 0.2139,
+                  "hle_diamond": 0.9983,
+                  "terminal_bench_science": 5.0627,
+                  "frontier_physics": 5.5262,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gpt_6_3_astra_xhigh",
+            "name": "GPT-6.3 Astra (XHigh)",
+            "short_name": "GPT-6.3 Astra (XHigh)",
+            "family": "GPT-6.3 Astra",
+            "effort": "XHigh",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "OpenAI",
+            "tier": "XHigh Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 8.0,
+            "price_cached_1m": 0.4,
+            "price_output_1m": 40.0,
+            "aa_target_score": 59.0,
+            "aa_target_cost": 3.37,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 61.61,
+                  "automation_bench": 80.76,
+                  "gdp_pdf": 48.0,
+                  "frontier_code": 45.0,
+                  "terminal_bench": 64.0,
+                  "aa_omniscience": 56.74,
+                  "hle_diamond": 69.0,
+                  "terminal_bench_science": 79.0,
+                  "frontier_physics": 29.1,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 4.4333,
+                  "automation_bench": 2.1846,
+                  "gdp_pdf": 1.7669,
+                  "frontier_code": 5.3008,
+                  "terminal_bench": 4.1121,
+                  "aa_omniscience": 0.1928,
+                  "hle_diamond": 0.8995,
+                  "terminal_bench_science": 4.5619,
+                  "frontier_physics": 4.9795,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gpt_6_3_astra_high",
+            "name": "GPT-6.3 Astra (High)",
+            "short_name": "GPT-6.3 Astra (High)",
+            "family": "GPT-6.3 Astra",
+            "effort": "High",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "OpenAI",
+            "tier": "High Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 8.0,
+            "price_cached_1m": 0.4,
+            "price_output_1m": 40.0,
+            "aa_target_score": 58.0,
+            "aa_target_cost": 2.39,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 61.36,
+                  "automation_bench": 80.23,
+                  "gdp_pdf": 47.0,
+                  "frontier_code": 45.0,
+                  "terminal_bench": 64.0,
+                  "aa_omniscience": 56.56,
+                  "hle_diamond": 66.0,
+                  "terminal_bench_science": 78.0,
+                  "frontier_physics": 25.0,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 3.1441,
+                  "automation_bench": 1.5493,
+                  "gdp_pdf": 1.2531,
+                  "frontier_code": 3.7593,
+                  "terminal_bench": 2.9163,
+                  "aa_omniscience": 0.1367,
+                  "hle_diamond": 0.6379,
+                  "terminal_bench_science": 3.2353,
+                  "frontier_physics": 3.5315,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gpt_6_3_astra_medium",
+            "name": "GPT-6.3 Astra (Medium)",
+            "short_name": "GPT-6.3 Astra (Medium)",
+            "family": "GPT-6.3 Astra",
+            "effort": "Medium",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "OpenAI",
+            "tier": "Medium Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 8.0,
+            "price_cached_1m": 0.4,
+            "price_output_1m": 40.0,
+            "aa_target_score": 54.0,
+            "aa_target_cost": 1.2,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 58.68,
+                  "automation_bench": 76.45,
+                  "gdp_pdf": 45.0,
+                  "frontier_code": 45.0,
+                  "terminal_bench": 61.0,
+                  "aa_omniscience": 54.17,
+                  "hle_diamond": 56.0,
+                  "terminal_bench_science": 73.0,
+                  "frontier_physics": 16.0,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 1.5787,
+                  "automation_bench": 0.7779,
+                  "gdp_pdf": 0.6292,
+                  "frontier_code": 1.8875,
+                  "terminal_bench": 1.4643,
+                  "aa_omniscience": 0.0686,
+                  "hle_diamond": 0.3203,
+                  "terminal_bench_science": 1.6244,
+                  "frontier_physics": 1.7731,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gpt_6_3_astra_low",
+            "name": "GPT-6.3 Astra (Low)",
+            "short_name": "GPT-6.3 Astra (Low)",
+            "family": "GPT-6.3 Astra",
+            "effort": "Low",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "OpenAI",
+            "tier": "Low Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 8.0,
+            "price_cached_1m": 0.4,
+            "price_output_1m": 40.0,
+            "aa_target_score": 39.0,
+            "aa_target_cost": 0.41,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 47.69,
+                  "automation_bench": 61.16,
+                  "gdp_pdf": 42.0,
+                  "frontier_code": 23.0,
+                  "terminal_bench": 48.0,
+                  "aa_omniscience": 44.26,
+                  "hle_diamond": 46.0,
+                  "terminal_bench_science": 42.0,
+                  "frontier_physics": 9.0,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 0.5393,
+                  "automation_bench": 0.2658,
+                  "gdp_pdf": 0.215,
+                  "frontier_code": 0.6449,
+                  "terminal_bench": 0.5003,
+                  "aa_omniscience": 0.0235,
+                  "hle_diamond": 0.1094,
+                  "terminal_bench_science": 0.555,
+                  "frontier_physics": 0.6058,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gemini_4_neon_high",
+            "name": "Gemini 4 Neon (High)",
+            "short_name": "Gemini 4 Neon (High)",
+            "family": "Gemini 4 Neon",
+            "effort": "High",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Google DeepMind",
+            "tier": "High Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 3.0,
+            "price_cached_1m": 0.15,
+            "price_output_1m": 15.0,
+            "aa_target_score": 57.0,
+            "aa_target_cost": 4.39,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 68.08,
+                  "automation_bench": 86.75,
+                  "gdp_pdf": 39.91,
+                  "frontier_code": 42.7,
+                  "terminal_bench": 61.47,
+                  "aa_omniscience": 57.4,
+                  "hle_diamond": 68.56,
+                  "terminal_bench_science": 67.19,
+                  "frontier_physics": 23.59,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 5.7752,
+                  "automation_bench": 2.8458,
+                  "gdp_pdf": 2.3017,
+                  "frontier_code": 6.9051,
+                  "terminal_bench": 5.3567,
+                  "aa_omniscience": 0.2511,
+                  "hle_diamond": 1.1718,
+                  "terminal_bench_science": 5.9426,
+                  "frontier_physics": 6.4867,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gemini_4_neon_medium",
+            "name": "Gemini 4 Neon (Medium)",
+            "short_name": "Gemini 4 Neon (Medium)",
+            "family": "Gemini 4 Neon",
+            "effort": "Medium",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Google DeepMind",
+            "tier": "Medium Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 3.0,
+            "price_cached_1m": 0.15,
+            "price_output_1m": 15.0,
+            "aa_target_score": 51.0,
+            "aa_target_cost": 2.18,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 62.01,
+                  "automation_bench": 78.99,
+                  "gdp_pdf": 36.58,
+                  "frontier_code": 37.63,
+                  "terminal_bench": 55.06,
+                  "aa_omniscience": 52.29,
+                  "hle_diamond": 60.38,
+                  "terminal_bench_science": 58.86,
+                  "frontier_physics": 20.59,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 2.8678,
+                  "automation_bench": 1.4132,
+                  "gdp_pdf": 1.143,
+                  "frontier_code": 3.429,
+                  "terminal_bench": 2.6601,
+                  "aa_omniscience": 0.1247,
+                  "hle_diamond": 0.5819,
+                  "terminal_bench_science": 2.951,
+                  "frontier_physics": 3.2212,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gemini_4_neon_low",
+            "name": "Gemini 4 Neon (Low)",
+            "short_name": "Gemini 4 Neon (Low)",
+            "family": "Gemini 4 Neon",
+            "effort": "Low",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Google DeepMind",
+            "tier": "Low Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 3.0,
+            "price_cached_1m": 0.15,
+            "price_output_1m": 15.0,
+            "aa_target_score": 39.0,
+            "aa_target_cost": 1.02,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 49.41,
+                  "automation_bench": 62.95,
+                  "gdp_pdf": 29.58,
+                  "frontier_code": 27.72,
+                  "terminal_bench": 42.18,
+                  "aa_omniscience": 41.69,
+                  "hle_diamond": 44.43,
+                  "terminal_bench_science": 42.73,
+                  "frontier_physics": 14.8,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 1.3419,
+                  "automation_bench": 0.6612,
+                  "gdp_pdf": 0.5348,
+                  "frontier_code": 1.6044,
+                  "terminal_bench": 1.2446,
+                  "aa_omniscience": 0.0583,
+                  "hle_diamond": 0.2723,
+                  "terminal_bench_science": 1.3807,
+                  "frontier_physics": 1.5071,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gemini_4_carbon_medium",
+            "name": "Gemini 4 Carbon (Medium)",
+            "short_name": "Gemini 4 Carbon (Medium)",
+            "family": "Gemini 4 Carbon",
+            "effort": "Medium",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Google DeepMind",
+            "tier": "Medium Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 4.0,
+            "price_cached_1m": 0.2,
+            "price_output_1m": 20.0,
+            "aa_target_score": 53.0,
+            "aa_target_cost": 7.53,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 59.4,
+                  "automation_bench": 75.12,
+                  "gdp_pdf": 40.21,
+                  "frontier_code": 40.08,
+                  "terminal_bench": 63.62,
+                  "aa_omniscience": 58.55,
+                  "hle_diamond": 66.24,
+                  "terminal_bench_science": 62.19,
+                  "frontier_physics": 12.15,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 9.9061,
+                  "automation_bench": 4.8812,
+                  "gdp_pdf": 3.948,
+                  "frontier_code": 11.8441,
+                  "terminal_bench": 9.1882,
+                  "aa_omniscience": 0.4307,
+                  "hle_diamond": 2.0099,
+                  "terminal_bench_science": 10.1931,
+                  "frontier_physics": 11.1263,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gemini_4_carbon_low",
+            "name": "Gemini 4 Carbon (Low)",
+            "short_name": "Gemini 4 Carbon (Low)",
+            "family": "Gemini 4 Carbon",
+            "effort": "Low",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Google DeepMind",
+            "tier": "Low Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 4.0,
+            "price_cached_1m": 0.2,
+            "price_output_1m": 20.0,
+            "aa_target_score": 50.0,
+            "aa_target_cost": 8.01,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 56.56,
+                  "automation_bench": 71.51,
+                  "gdp_pdf": 38.4,
+                  "frontier_code": 37.5,
+                  "terminal_bench": 60.04,
+                  "aa_omniscience": 55.74,
+                  "hle_diamond": 61.97,
+                  "terminal_bench_science": 58.02,
+                  "frontier_physics": 11.31,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 10.5374,
+                  "automation_bench": 5.1924,
+                  "gdp_pdf": 4.1997,
+                  "frontier_code": 12.5991,
+                  "terminal_bench": 9.7739,
+                  "aa_omniscience": 0.4582,
+                  "hle_diamond": 2.138,
+                  "terminal_bench_science": 10.8429,
+                  "frontier_physics": 11.8356,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "claude_opus_5_5_xhigh",
+            "name": "Claude Opus 5.5 (XHigh)",
+            "short_name": "Claude Opus 5.5 (XHigh)",
+            "family": "Claude Opus 5.5",
+            "effort": "XHigh",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Anthropic",
+            "tier": "XHigh Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 4.0,
+            "price_cached_1m": 0.4,
+            "price_output_1m": 20.0,
+            "aa_target_score": 54.0,
+            "aa_target_cost": 7.4,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 65.05,
+                  "automation_bench": 63.71,
+                  "gdp_pdf": 38.84,
+                  "frontier_code": 46.03,
+                  "terminal_bench": 58.92,
+                  "aa_omniscience": 57.75,
+                  "hle_diamond": 66.59,
+                  "terminal_bench_science": 57.73,
+                  "frontier_physics": 23.37,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 9.7349,
+                  "automation_bench": 4.7969,
+                  "gdp_pdf": 3.8799,
+                  "frontier_code": 11.6397,
+                  "terminal_bench": 9.0296,
+                  "aa_omniscience": 0.4233,
+                  "hle_diamond": 1.9752,
+                  "terminal_bench_science": 10.0172,
+                  "frontier_physics": 10.9342,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "claude_opus_5_5_high",
+            "name": "Claude Opus 5.5 (High)",
+            "short_name": "Claude Opus 5.5 (High)",
+            "family": "Claude Opus 5.5",
+            "effort": "High",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Anthropic",
+            "tier": "High Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 4.0,
+            "price_cached_1m": 0.4,
+            "price_output_1m": 20.0,
+            "aa_target_score": 48.0,
+            "aa_target_cost": 4.17,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 58.91,
+                  "automation_bench": 57.71,
+                  "gdp_pdf": 35.41,
+                  "frontier_code": 40.27,
+                  "terminal_bench": 52.44,
+                  "aa_omniscience": 52.32,
+                  "hle_diamond": 58.23,
+                  "terminal_bench_science": 50.19,
+                  "frontier_physics": 20.24,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 5.4858,
+                  "automation_bench": 2.7031,
+                  "gdp_pdf": 2.1864,
+                  "frontier_code": 6.5591,
+                  "terminal_bench": 5.0883,
+                  "aa_omniscience": 0.2385,
+                  "hle_diamond": 1.1131,
+                  "terminal_bench_science": 5.6448,
+                  "frontier_physics": 6.1616,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "claude_opus_5_5_medium",
+            "name": "Claude Opus 5.5 (Medium)",
+            "short_name": "Claude Opus 5.5 (Medium)",
+            "family": "Claude Opus 5.5",
+            "effort": "Medium",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Anthropic",
+            "tier": "Medium Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 4.0,
+            "price_cached_1m": 0.4,
+            "price_output_1m": 20.0,
+            "aa_target_score": 45.0,
+            "aa_target_cost": 2.91,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 55.81,
+                  "automation_bench": 54.65,
+                  "gdp_pdf": 33.66,
+                  "frontier_code": 37.41,
+                  "terminal_bench": 49.19,
+                  "aa_omniscience": 49.55,
+                  "hle_diamond": 54.09,
+                  "terminal_bench_science": 46.47,
+                  "frontier_physics": 18.7,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 3.8283,
+                  "automation_bench": 1.8864,
+                  "gdp_pdf": 1.5257,
+                  "frontier_code": 4.5772,
+                  "terminal_bench": 3.5508,
+                  "aa_omniscience": 0.1664,
+                  "hle_diamond": 0.7767,
+                  "terminal_bench_science": 3.9392,
+                  "frontier_physics": 4.2998,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "claude_sonnet_5_5_xhigh",
+            "name": "Claude Sonnet 5.5 (XHigh)",
+            "short_name": "Claude Sonnet 5.5 (XHigh)",
+            "family": "Claude Sonnet 5.5",
+            "effort": "XHigh",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Anthropic",
+            "tier": "XHigh Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 2.0,
+            "price_cached_1m": 0.1,
+            "price_output_1m": 10.0,
+            "aa_target_score": 46.0,
+            "aa_target_cost": 4.96,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 58.3,
+                  "automation_bench": 62.46,
+                  "gdp_pdf": 40.45,
+                  "frontier_code": 37.02,
+                  "terminal_bench": 57.52,
+                  "aa_omniscience": 48.83,
+                  "hle_diamond": 46.05,
+                  "terminal_bench_science": 45.77,
+                  "frontier_physics": 20.1,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 6.5251,
+                  "automation_bench": 3.2153,
+                  "gdp_pdf": 2.6006,
+                  "frontier_code": 7.8017,
+                  "terminal_bench": 6.0522,
+                  "aa_omniscience": 0.2837,
+                  "hle_diamond": 1.3239,
+                  "terminal_bench_science": 6.7142,
+                  "frontier_physics": 7.3289,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "claude_sonnet_5_5_high",
+            "name": "Claude Sonnet 5.5 (High)",
+            "short_name": "Claude Sonnet 5.5 (High)",
+            "family": "Claude Sonnet 5.5",
+            "effort": "High",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Anthropic",
+            "tier": "High Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 2.0,
+            "price_cached_1m": 0.1,
+            "price_output_1m": 10.0,
+            "aa_target_score": 38.0,
+            "aa_target_cost": 1.98,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 49.55,
+                  "automation_bench": 53.1,
+                  "gdp_pdf": 34.72,
+                  "frontier_code": 29.72,
+                  "terminal_bench": 47.52,
+                  "aa_omniscience": 41.51,
+                  "hle_diamond": 36.97,
+                  "terminal_bench_science": 36.4,
+                  "frontier_physics": 15.83,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 2.6047,
+                  "automation_bench": 1.2835,
+                  "gdp_pdf": 1.0381,
+                  "frontier_code": 3.1144,
+                  "terminal_bench": 2.416,
+                  "aa_omniscience": 0.1133,
+                  "hle_diamond": 0.5285,
+                  "terminal_bench_science": 2.6803,
+                  "frontier_physics": 2.9256,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gemini_helium_high",
+            "name": "Gemini Helium (High)",
+            "short_name": "Gemini Helium (High)",
+            "family": "Gemini Helium",
+            "effort": "High",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Google DeepMind",
+            "tier": "High Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 1.5,
+            "price_cached_1m": 0.075,
+            "price_output_1m": 7.5,
+            "aa_target_score": 50.0,
+            "aa_target_cost": 2.28,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 67.64,
+                  "automation_bench": 78.57,
+                  "gdp_pdf": 34.65,
+                  "frontier_code": 35.85,
+                  "terminal_bench": 42.7,
+                  "aa_omniscience": 60.29,
+                  "hle_diamond": 58.25,
+                  "terminal_bench_science": 52.62,
+                  "frontier_physics": 17.84,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 2.9994,
+                  "automation_bench": 1.478,
+                  "gdp_pdf": 1.1954,
+                  "frontier_code": 3.5863,
+                  "terminal_bench": 2.7821,
+                  "aa_omniscience": 0.1304,
+                  "hle_diamond": 0.6086,
+                  "terminal_bench_science": 3.0864,
+                  "frontier_physics": 3.3689,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gemini_helium_medium",
+            "name": "Gemini Helium (Medium)",
+            "short_name": "Gemini Helium (Medium)",
+            "family": "Gemini Helium",
+            "effort": "Medium",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "Google DeepMind",
+            "tier": "Medium Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 1.5,
+            "price_cached_1m": 0.075,
+            "price_output_1m": 7.5,
+            "aa_target_score": 40.0,
+            "aa_target_cost": 0.91,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 55.93,
+                  "automation_bench": 64.95,
+                  "gdp_pdf": 28.94,
+                  "frontier_code": 27.68,
+                  "terminal_bench": 34.11,
+                  "aa_omniscience": 49.83,
+                  "hle_diamond": 45.02,
+                  "terminal_bench_science": 40.21,
+                  "frontier_physics": 13.45,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 1.1972,
+                  "automation_bench": 0.5899,
+                  "gdp_pdf": 0.4771,
+                  "frontier_code": 1.4314,
+                  "terminal_bench": 1.1104,
+                  "aa_omniscience": 0.052,
+                  "hle_diamond": 0.2429,
+                  "terminal_bench_science": 1.2318,
+                  "frontier_physics": 1.3446,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gpt_6_2_sol_xhigh",
+            "name": "GPT-6.2 Sol (XHigh)",
+            "short_name": "GPT-6.2 Sol (XHigh)",
+            "family": "GPT-6.2 Sol",
+            "effort": "XHigh",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "OpenAI",
+            "tier": "XHigh Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 2.0,
+            "price_cached_1m": 0.2,
+            "price_output_1m": 10.0,
+            "aa_target_score": 52.0,
+            "aa_target_cost": 0.73,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 57.37,
+                  "automation_bench": 66.76,
+                  "gdp_pdf": 43.7,
+                  "frontier_code": 42.55,
+                  "terminal_bench": 57.82,
+                  "aa_omniscience": 51.58,
+                  "hle_diamond": 61.32,
+                  "terminal_bench_science": 65.03,
+                  "frontier_physics": 20.84,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 0.9603,
+                  "automation_bench": 0.4732,
+                  "gdp_pdf": 0.3827,
+                  "frontier_code": 1.1482,
+                  "terminal_bench": 0.8908,
+                  "aa_omniscience": 0.0418,
+                  "hle_diamond": 0.1949,
+                  "terminal_bench_science": 0.9882,
+                  "frontier_physics": 1.0786,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gpt_6_2_sol_high",
+            "name": "GPT-6.2 Sol (High)",
+            "short_name": "GPT-6.2 Sol (High)",
+            "family": "GPT-6.2 Sol",
+            "effort": "High",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "OpenAI",
+            "tier": "High Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 2.0,
+            "price_cached_1m": 0.2,
+            "price_output_1m": 10.0,
+            "aa_target_score": 51.0,
+            "aa_target_cost": 0.65,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 56.47,
+                  "automation_bench": 65.68,
+                  "gdp_pdf": 43.04,
+                  "frontier_code": 41.63,
+                  "terminal_bench": 56.72,
+                  "aa_omniscience": 50.75,
+                  "hle_diamond": 59.98,
+                  "terminal_bench_science": 63.54,
+                  "frontier_physics": 20.35,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 0.8551,
+                  "automation_bench": 0.4214,
+                  "gdp_pdf": 0.3408,
+                  "frontier_code": 1.0224,
+                  "terminal_bench": 0.7931,
+                  "aa_omniscience": 0.0372,
+                  "hle_diamond": 0.1735,
+                  "terminal_bench_science": 0.8799,
+                  "frontier_physics": 0.9604,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gpt_6_2_sol_medium",
+            "name": "GPT-6.2 Sol (Medium)",
+            "short_name": "GPT-6.2 Sol (Medium)",
+            "family": "GPT-6.2 Sol",
+            "effort": "Medium",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "OpenAI",
+            "tier": "Medium Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 2.0,
+            "price_cached_1m": 0.2,
+            "price_output_1m": 10.0,
+            "aa_target_score": 48.0,
+            "aa_target_cost": 0.47,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 53.67,
+                  "automation_bench": 62.44,
+                  "gdp_pdf": 41.05,
+                  "frontier_code": 38.88,
+                  "terminal_bench": 53.43,
+                  "aa_omniscience": 48.25,
+                  "hle_diamond": 55.99,
+                  "terminal_bench_science": 59.14,
+                  "frontier_physics": 18.92,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 0.6182,
+                  "automation_bench": 0.3047,
+                  "gdp_pdf": 0.2464,
+                  "frontier_code": 0.7393,
+                  "terminal_bench": 0.5735,
+                  "aa_omniscience": 0.0269,
+                  "hle_diamond": 0.1255,
+                  "terminal_bench_science": 0.6362,
+                  "frontier_physics": 0.6945,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gpt_6_1_terra_xhigh",
+            "name": "GPT-6.1 Terra (XHigh)",
+            "short_name": "GPT-6.1 Terra (XHigh)",
+            "family": "GPT-6.1 Terra",
+            "effort": "XHigh",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "OpenAI",
+            "tier": "XHigh Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 1.0,
+            "price_cached_1m": 0.1,
+            "price_output_1m": 5.0,
+            "aa_target_score": 41.0,
+            "aa_target_cost": 0.46,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 48.58,
+                  "automation_bench": 57.03,
+                  "gdp_pdf": 38.23,
+                  "frontier_code": 32.52,
+                  "terminal_bench": 48.89,
+                  "aa_omniscience": 43.3,
+                  "hle_diamond": 40.21,
+                  "terminal_bench_science": 49.27,
+                  "frontier_physics": 12.77,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 0.6052,
+                  "automation_bench": 0.2982,
+                  "gdp_pdf": 0.2412,
+                  "frontier_code": 0.7235,
+                  "terminal_bench": 0.5613,
+                  "aa_omniscience": 0.0263,
+                  "hle_diamond": 0.1228,
+                  "terminal_bench_science": 0.6227,
+                  "frontier_physics": 0.6797,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
+            "id": "gpt_6_1_terra_high",
+            "name": "GPT-6.1 Terra (High)",
+            "short_name": "GPT-6.1 Terra (High)",
+            "family": "GPT-6.1 Terra",
+            "effort": "High",
+            "is_max_effort": false,
+            "aa_only": true,
+            "provider": "OpenAI",
+            "tier": "High Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 1.0,
+            "price_cached_1m": 0.1,
+            "price_output_1m": 5.0,
+            "aa_target_score": 38.0,
+            "aa_target_cost": 0.31,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 45.51,
+                  "automation_bench": 53.48,
+                  "gdp_pdf": 36.0,
+                  "frontier_code": 29.82,
+                  "terminal_bench": 45.34,
+                  "aa_omniscience": 40.61,
+                  "hle_diamond": 36.87,
+                  "terminal_bench_science": 45.0,
+                  "frontier_physics": 11.64,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 0.4079,
+                  "automation_bench": 0.201,
+                  "gdp_pdf": 0.1625,
+                  "frontier_code": 0.4876,
+                  "terminal_bench": 0.3783,
+                  "aa_omniscience": 0.0177,
+                  "hle_diamond": 0.0827,
+                  "terminal_bench_science": 0.4196,
+                  "frontier_physics": 0.4581,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      }
+];
+
+    const CATEGORY_META = {
+      "Knowledge Work": { color: "#3b82f6", badgeBg: "rgba(59,130,246,0.15)", badgeText: "#60a5fa" },
+      "Coding": { color: "#8b5cf6", badgeBg: "rgba(139,92,246,0.15)", badgeText: "#a78bfa" },
+      "Finance, Legal & Tax": { color: "#10b981", badgeBg: "rgba(16,185,129,0.15)", badgeText: "#34d399" },
+      "General & Reasoning": { color: "#f59e0b", badgeBg: "rgba(245,158,11,0.15)", badgeText: "#fbbf24" },
+      "Science": { color: "#ef4444", badgeBg: "rgba(239,68,68,0.15)", badgeText: "#f87171" }
+    };
+
+    // State
+    let currentWeights = {};
+    let activePreset = "harmonized_no_science";
+    let axisScale = "log";         // "log" | "linear"
+    let costMode = "per_task";     // "per_task" | "per_success"
+    let scoreMode = "raw";         // "raw" | "minmax"
+    let matrixMode = "score";      // "score" | "cost" | "both"
+    let selectedModelId = "gpt_6_3_astra_max";
+    let lastEvaluatedModels = [];
+    let lastShowLowerEfforts = false;
+
+    function isAaOnlyWeighting() {
+      return !SUB_BENCHMARKS.some(b => b.source === "Vals Index" && (currentWeights[b.id] || 0) > 0);
+    }
+
+    function formatCost(c) {
+      if (c === null || c === undefined || Number.isNaN(c)) return "—";
+      if (c < 0.1) return "$" + c.toFixed(4);
+      return "$" + c.toFixed(2);
+    }
+
+    function init() {
+      SUB_BENCHMARKS.forEach(b => {
+        currentWeights[b.id] = b.default_harmonized_weight;
+      });
+      buildSlidersUI();
+      buildMethodologyTable();
+      updateAll();
+    }
+
+    function switchTab(tab) {
+      ["explorer", "matrix", "methodology"].forEach(t => {
+        const el = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
+        const btn = document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
+        if (t === tab) {
+          el.classList.remove("hidden");
+          btn.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition";
+        } else {
+          el.classList.add("hidden");
+          btn.className = "px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition";
+        }
+      });
+      if (tab === "matrix") renderMatrixTable();
+    }
+
+    function applyPreset(presetName) {
+      activePreset = presetName;
+      SUB_BENCHMARKS.forEach(b => {
+        if (presetName === "harmonized_no_science") {
+          currentWeights[b.id] = b.default_harmonized_weight;
+        } else if (presetName === "aa_official") {
+          currentWeights[b.id] = b.aa_weight;
+        } else if (presetName === "vals_official") {
+          currentWeights[b.id] = b.vals_weight;
+        } else if (presetName === "aa_no_science") {
+          // 100% AA excluding Science (rescaled from 75% to 100%), 0% Vals
+          currentWeights[b.id] = b.category === "Science" ? 0 : (b.aa_weight / 75.0) * 100.0;
+        } else if (presetName === "coding_agent") {
+          if (b.category === "Coding") currentWeights[b.id] = 18.0;
+          else if (b.id === "automation_bench" || b.id === "aa_briefcase") currentWeights[b.id] = 9.0;
+          else if (b.category === "General & Reasoning") currentWeights[b.id] = 5.0;
+          else currentWeights[b.id] = 0.0;
+        } else if (presetName === "enterprise_knowledge") {
+          if (b.category === "Finance, Legal & Tax") currentWeights[b.id] = 12.0;
+          else if (b.category === "Knowledge Work") currentWeights[b.id] = 12.0;
+          else if (b.id === "aa_omniscience") currentWeights[b.id] = 4.0;
+          else currentWeights[b.id] = 0.0;
+        }
+      });
+
+      syncSlidersFromState();
+      highlightPresetButtons();
+      updateAll();
+    }
+
+    function highlightPresetButtons() {
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        if (btn.id === "preset_" + activePreset) {
+          btn.className = "preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition";
+        } else {
+          btn.className = "preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition";
+        }
+      });
+    }
+
+    function zeroOutCategory(catName) {
+      activePreset = "custom";
+      highlightPresetButtons();
+      SUB_BENCHMARKS.forEach(b => {
+        if (b.category === catName) currentWeights[b.id] = 0;
+      });
+      syncSlidersFromState();
+      updateAll();
+    }
+
+    function scaleCategory(catName, factor) {
+      activePreset = "custom";
+      highlightPresetButtons();
+      SUB_BENCHMARKS.forEach(b => {
+        if (b.category === catName) {
+          const base = currentWeights[b.id] > 0 ? currentWeights[b.id] : 5;
+          currentWeights[b.id] = Math.min(50, Math.round(base * factor * 10) / 10);
+        }
+      });
+      syncSlidersFromState();
+      updateAll();
+    }
+
+    function normalizeSlidersTo100() {
+      const total = Object.values(currentWeights).reduce((acc, v) => acc + v, 0);
+      if (total <= 0) return;
+      SUB_BENCHMARKS.forEach(b => {
+        currentWeights[b.id] = Number(((currentWeights[b.id] / total) * 100).toFixed(2));
+      });
+      syncSlidersFromState();
+      updateAll();
+    }
+
+    function buildSlidersUI() {
+      const container = document.getElementById("slidersContainer");
+      const categories = ["Knowledge Work", "Coding", "Finance, Legal & Tax", "General & Reasoning", "Science"];
+      let html = "";
+
+      categories.forEach(cat => {
+        const catItems = SUB_BENCHMARKS.filter(b => b.category === cat);
+        const meta = CATEGORY_META[cat];
+        html += `
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${meta.color}"></span>
+                <span class="text-xs font-bold text-[var(--foreground)]">${cat}</span>
+                <span id="catShare_${cat.replace(/[^a-zA-Z]/g, '')}" class="px-2 py-0.5 rounded text-xs font-semibold" style="background:${meta.badgeBg};color:${meta.badgeText}">0%</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="zeroOutCategory('${cat}')" class="px-2 py-0.5 rounded text-xs border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Set all ${cat} items to 0">
+                  Zero
+                </button>
+                <button onclick="scaleCategory('${cat}', 1.5)" class="px-2 py-0.5 rounded text-xs border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Boost ${cat} weights by 1.5x">
+                  +50%
+                </button>
+              </div>
+            </div>
+            <div class="space-y-2.5 pt-1">
+        `;
+
+        catItems.forEach(b => {
+          const srcColor = b.source.includes("Both")
+            ? "border-purple-500/40 text-purple-400"
+            : b.source.includes("Vals")
+              ? "border-emerald-500/40 text-emerald-400"
+              : "border-blue-500/40 text-blue-400";
+
+          html += `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-1.5 truncate pr-2">
+                  <span class="font-medium text-[var(--foreground)] truncate" title="${b.description}">${b.name}</span>
+                  <span class="px-1.5 py-0.2 rounded border text-xs ${srcColor}" style="font-size:12px;">
+                    ${b.source === "Artificial Analysis" ? "AA" : b.source === "Vals Index" ? "Vals" : "AA+Vals"}
+                  </span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span id="normLabel_${b.id}" class="text-xs font-semibold text-[var(--foreground)] w-12 text-right">0.0%</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <input
+                  id="slider_${b.id}"
+                  type="range"
+                  min="0"
+                  max="40"
+                  step="0.5"
+                  value="${Number(currentWeights[b.id].toFixed(2))}"
+                  oninput="onSliderInput('${b.id}', this.value)"
+                  class="w-full h-1.5 rounded-lg cursor-pointer"
+                />
+                <input
+                  id="num_${b.id}"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.5"
+                  value="${Number(currentWeights[b.id].toFixed(2))}"
+                  oninput="onSliderInput('${b.id}', this.value)"
+                  class="w-16 px-2 py-0.5 text-right text-xs rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]"
+                />
+              </div>
+            </div>
+          `;
+        });
+
+        html += `</div></div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function onSliderInput(id, val) {
+      const parsed = Math.max(0, parseFloat(val) || 0);
+      currentWeights[id] = parsed;
+      const sliderEl = document.getElementById("slider_" + id);
+      const numEl = document.getElementById("num_" + id);
+      if (sliderEl && document.activeElement !== sliderEl) sliderEl.value = Math.min(40, parsed);
+      if (numEl && document.activeElement !== numEl) numEl.value = parsed;
+      activePreset = "custom";
+      highlightPresetButtons();
+      updateAll();
+    }
+
+    function syncSlidersFromState() {
+      SUB_BENCHMARKS.forEach(b => {
+        const s = document.getElementById("slider_" + b.id);
+        const n = document.getElementById("num_" + b.id);
+        const disp = Number((currentWeights[b.id] || 0).toFixed(2));
+        if (s) s.value = Math.min(40, disp);
+        if (n) n.value = disp;
+      });
+    }
+
+    function setAxisScale(scale) {
+      axisScale = scale;
+      document.getElementById("scaleLogBtn").className = scale === "log"
+        ? "px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]";
+      document.getElementById("scaleLinBtn").className = scale === "linear"
+        ? "px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]";
+      updateAll();
+    }
+
+    function setCostMode(mode) {
+      costMode = mode;
+      document.getElementById("costTaskBtn").className = mode === "per_task"
+        ? "px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]";
+      document.getElementById("costSuccBtn").className = mode === "per_success"
+        ? "px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]";
+      updateAll();
+    }
+
+    function setScoreMode(mode) {
+      scoreMode = mode;
+      document.getElementById("scoreRawBtn").className = mode === "raw"
+        ? "px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]";
+      document.getElementById("scoreNormBtn").className = mode === "minmax"
+        ? "px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]";
+      updateAll();
+    }
+
+    function setMatrixMode(mode) {
+      matrixMode = mode;
+      ["score", "cost", "both"].forEach(m => {
+        const btn = document.getElementById("matrixMode" + m.charAt(0).toUpperCase() + m.slice(1) + "Btn");
+        btn.className = m === mode
+          ? "px-3 py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+          : "px-3 py-1.5 rounded-md font-medium text-[var(--muted-foreground)]";
+      });
+      renderMatrixTable();
+    }
+
+    function evaluateCurrentModels() {
+      let totalW = Object.values(currentWeights).reduce((a, b) => a + Math.max(0, b), 0);
+      if (totalW <= 0) {
+        totalW = 1;
+      }
+
+      const normWeights = {};
+      const catShares = {
+        "Knowledge Work": 0,
+        "Coding": 0,
+        "Finance, Legal & Tax": 0,
+        "General & Reasoning": 0,
+        "Science": 0
+      };
+
+      SUB_BENCHMARKS.forEach(b => {
+        const nw = Math.max(0, currentWeights[b.id] || 0) / totalW;
+        normWeights[b.id] = nw;
+        catShares[b.category] += nw * 100;
+        const lbl = document.getElementById("normLabel_" + b.id);
+        if (lbl) lbl.textContent = (nw * 100).toFixed(1) + "%";
+      });
+
+      // Update category share badges and top bar
+      let pillarBarHtml = `<span class="text-[var(--muted-foreground)] font-semibold mr-1">Active Pillar Mix:</span>`;
+      Object.keys(catShares).forEach(cat => {
+        const cleanKey = cat.replace(/[^a-zA-Z]/g, "");
+        const el = document.getElementById("catShare_" + cleanKey);
+        const pct = catShares[cat].toFixed(1) + "%";
+        if (el) el.textContent = pct;
+        const meta = CATEGORY_META[cat];
+        pillarBarHtml += `
+          <span class="px-2 py-0.5 rounded-md font-medium inline-flex items-center gap-1" style="background:${meta.badgeBg};color:${meta.badgeText}">
+            <span>${cat}:</span>
+            <strong>${pct}</strong>
+          </span>
+        `;
+      });
+      document.getElementById("pillarShareBar").innerHTML = pillarBarHtml;
+
+      // Determine whether AA-only lower reasoning efforts should be included
+      const aaOnlyMode = isAaOnlyWeighting();
+      const toggleEl = document.getElementById("toggleLowerEfforts");
+      const toggleLabelEl = document.getElementById("toggleLowerEffortsLabel");
+      if (toggleEl) {
+        toggleEl.disabled = !aaOnlyMode;
+      }
+      if (toggleLabelEl) {
+        toggleLabelEl.className = aaOnlyMode
+          ? "inline-flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]"
+          : "inline-flex items-center gap-1.5 cursor-not-allowed text-[var(--muted-foreground)] opacity-50";
+      }
+      const includeLower = aaOnlyMode && (!toggleEl || toggleEl.checked);
+      lastShowLowerEfforts = includeLower;
+
+      const activeModels = MODELS.filter(m => includeLower || !m.aa_only);
+      const maxCount = MODELS.filter(m => !m.aa_only).length;
+      const lowerCount = activeModels.length - maxCount;
+
+      const badgeEl = document.getElementById("effortModeBadge");
+      if (badgeEl) {
+        if (includeLower) {
+          badgeEl.innerHTML = `<span class="px-2 py-0.5 rounded-full font-semibold bg-blue-500/15 text-blue-400">AA-Only Multi-Effort Mode</span><span>Showing <strong>${activeModels.length}</strong> configs (${maxCount} Max + ${lowerCount} lower reasoning efforts)</span>`;
+        } else if (aaOnlyMode) {
+          badgeEl.innerHTML = `<span class="px-2 py-0.5 rounded-full font-semibold bg-blue-500/15 text-blue-400">AA-Only Mode</span><span>Showing <strong>${activeModels.length}</strong> Max-effort models (lower efforts hidden)</span>`;
+        } else {
+          badgeEl.innerHTML = `<span class="px-2 py-0.5 rounded-full font-semibold bg-slate-500/15 text-[var(--muted-foreground)]">Max Reasoning Only</span><span>Showing <strong>${activeModels.length}</strong> Max-effort models (Vals Index tests Max effort only)</span>`;
+        }
+      }
+
+      const chartTitleEl = document.getElementById("chartTitle");
+      if (chartTitleEl) {
+        chartTitleEl.textContent = includeLower
+          ? "Artificial Analysis Score vs. Cost per Task (Multi-Effort Pareto Frontier)"
+          : "Harmonized Score vs. Cost per Task (Pareto Frontier • Max Reasoning)";
+      }
+
+      const lbTitleEl = document.getElementById("leaderboardTitle");
+      if (lbTitleEl) {
+        lbTitleEl.textContent = includeLower
+          ? `Complete Model Leaderboard (${activeModels.length} AA Reasoning Effort Configs)`
+          : "Complete Model Leaderboard & Official Benchmark Comparison (Max Reasoning)";
+      }
+
+      const legendLowerEl = document.getElementById("legendLowerEffort");
+      if (legendLowerEl) {
+        legendLowerEl.classList.toggle("hidden", !includeLower);
+      }
+
+      // Compute sub-benchmark min/max dynamically across active models (ignoring nulls)
+      const subStats = {};
+      SUB_BENCHMARKS.forEach(b => {
+        const vals = activeModels
+          .map(m => m.scores[b.id])
+          .filter(v => v !== null && v !== undefined);
+        subStats[b.id] = vals.length
+          ? { min: Math.min(...vals), max: Math.max(...vals) }
+          : { min: 0, max: 100 };
+      });
+
+      // Compute official AA ranks dynamically across active models
+      const aaSorted = [...activeModels].sort((a, b) => b.aa_target_score - a.aa_target_score || a.aa_target_cost - b.aa_target_cost);
+      const aaRankMap = {};
+      aaSorted.forEach((m, idx) => { aaRankMap[m.id] = idx + 1; });
+
+      const evaluated = activeModels.map(m => {
+        let compScore = 0;
+        let compRawScore = 0;
+        let compCost = 0;
+        const subBreakdown = [];
+
+        SUB_BENCHMARKS.forEach(b => {
+          const w = normWeights[b.id];
+          const rawS = m.scores[b.id];
+          const cUsed = m.costs[b.id];
+          let sUsed = null;
+          let scoreContrib = 0;
+          let costContrib = 0;
+
+          if (rawS !== null && rawS !== undefined) {
+            const st = subStats[b.id];
+            const normS = st.max > st.min ? ((rawS - st.min) / (st.max - st.min)) * 100 : 50;
+            sUsed = scoreMode === "minmax" ? normS : rawS;
+            if (w > 0) {
+              scoreContrib = w * sUsed;
+              compScore += scoreContrib;
+              compRawScore += w * rawS;
+            }
+          }
+          if (cUsed !== null && cUsed !== undefined && w > 0) {
+            costContrib = w * cUsed;
+            compCost += costContrib;
+          }
+
+          subBreakdown.push({
+            id: b.id,
+            name: b.name,
+            short_name: b.short_name,
+            category: b.category,
+            source: b.source,
+            weight_pct: w * 100,
+            raw_score: rawS,
+            used_score: sUsed,
+            cost_per_task: cUsed,
+            weighted_score_contrib: scoreContrib,
+            weighted_cost_contrib: costContrib
+          });
+        });
+
+        const roundedScore = Number(compScore.toFixed(2));
+        const roundedCost = Number(compCost.toFixed(4));
+        const costPerSuccess = Number((compCost / Math.max(compRawScore / 100.0, 0.01)).toFixed(4));
+        const effectiveCost = costMode === "per_success" ? costPerSuccess : roundedCost;
+
+        return {
+          ...m,
+          harmonized_score: roundedScore,
+          harmonized_cost: roundedCost,
+          cost_per_success: costPerSuccess,
+          effective_cost: effectiveCost,
+          is_pareto: false,
+          subBreakdown
+        };
+      });
+
+      // Compute Pareto Frontier: sort by effective_cost ascending, then score descending
+      const byCost = [...evaluated].sort((a, b) => a.effective_cost - b.effective_cost || b.harmonized_score - a.harmonized_score);
+      let bestScoreSoFar = -Infinity;
+      byCost.forEach(m => {
+        if (m.harmonized_score > bestScoreSoFar + 1e-6) {
+          m.is_pareto = true;
+          bestScoreSoFar = m.harmonized_score;
+        }
+      });
+
+      // Rank by Harmonized Score descending
+      evaluated.sort((a, b) => b.harmonized_score - a.harmonized_score || a.effective_cost - b.effective_cost);
+      evaluated.forEach((m, idx) => {
+        m.rank = idx + 1;
+        m.aa_rank = aaRankMap[m.id];
+        m.rank_shift_vs_aa = m.aa_rank - m.rank; // positive means climbed higher than AA rank
+      });
+
+      return evaluated;
+    }
+
+    function updateAll() {
+      lastEvaluatedModels = evaluateCurrentModels();
+      renderParetoChart(lastEvaluatedModels);
+      renderParetoCards(lastEvaluatedModels);
+      renderModelInspector(lastEvaluatedModels);
+      renderLeaderboard(lastEvaluatedModels);
+      const matrixTab = document.getElementById("tabMatrix");
+      if (matrixTab && !matrixTab.classList.contains("hidden")) {
+        renderMatrixTable();
+      }
+    }
+
+    function renderParetoChart(models) {
+      const svg = document.getElementById("paretoSvg");
+      const W = 820, H = 430;
+      const padL = 64, padR = 45, padT = 30, padB = 52;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const costs = models.map(m => m.effective_cost);
+      const scores = models.map(m => m.harmonized_score);
+
+      const minCost = Math.max(0.03, Math.min(...costs) * 0.78);
+      const maxCost = Math.max(...costs) * 1.18;
+      const minScore = Math.max(0, Math.floor(Math.min(...scores) - 3.5));
+      const maxScore = Math.min(100, Math.ceil(Math.max(...scores) + 3.0));
+
+      function xPos(c) {
+        if (axisScale === "log") {
+          const logMin = Math.log10(minCost);
+          const logMax = Math.log10(maxCost);
+          return padL + ((Math.log10(Math.max(c, minCost)) - logMin) / (logMax - logMin)) * plotW;
+        } else {
+          return padL + ((c - 0) / (maxCost - 0)) * plotW;
+        }
+      }
+
+      function yPos(s) {
+        return padT + plotH - ((s - minScore) / Math.max(1, maxScore - minScore)) * plotH;
+      }
+
+      let svgContent = "";
+
+      // Gridlines Y
+      const ySteps = 5;
+      for (let i = 0; i <= ySteps; i++) {
+        const sVal = minScore + ((maxScore - minScore) * i) / ySteps;
+        const y = yPos(sVal);
+        svgContent += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1" />
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${sVal.toFixed(0)}%</text>
+        `;
+      }
+
+      // Gridlines X
+      const logTicks = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 40].filter(v => v >= minCost * 0.9 && v <= maxCost * 1.05);
+      const linTicks = [];
+      if (axisScale === "linear") {
+        const step = maxCost > 25 ? 5 : maxCost > 10 ? 2 : 1;
+        for (let v = 0; v <= maxCost; v += step) linTicks.push(v);
+      }
+      const xTicks = axisScale === "log" ? logTicks : linTicks;
+      xTicks.forEach(tVal => {
+        const x = xPos(tVal);
+        if (x >= padL && x <= W - padR) {
+          svgContent += `
+            <line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1" />
+            <text x="${x}" y="${padT + plotH + 18}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">$${tVal < 1 ? tVal.toFixed(2) : tVal.toFixed(0)}</text>
+          `;
+        }
+      });
+
+      // Axis labels
+      const xAxisTitle = costMode === "per_success"
+        ? `Quality-Adjusted Cost per Successful Task ($ USD, ${axisScale === "log" ? "Log Scale" : "Linear Scale"})`
+        : `Harmonized Expected Cost per Task ($ USD, ${axisScale === "log" ? "Log Scale" : "Linear Scale"})`;
+      const yAxisTitle = scoreMode === "minmax"
+        ? "Harmonized Normalized Score (0-100)"
+        : "Harmonized Intelligence Score (%)";
+
+      svgContent += `
+        <text x="${padL + plotW / 2}" y="${H - 10}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">${xAxisTitle}</text>
+        <text x="18" y="${padT + plotH / 2}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600" transform="rotate(-90 18 ${padT + plotH / 2})">${yAxisTitle}</text>
+      `;
+
+      // Pareto Frontier Curve (ordered by effective_cost ascending)
+      const paretoModels = models.filter(m => m.is_pareto).sort((a, b) => a.effective_cost - b.effective_cost);
+      const paretoSegments = [];
+      if (paretoModels.length > 0) {
+        let directPath = "";
+        paretoModels.forEach((pm, idx) => {
+          const px = xPos(pm.effective_cost);
+          const py = yPos(pm.harmonized_score);
+          if (idx === 0) {
+            directPath += `M ${px} ${py}`;
+          } else {
+            const prev = paretoModels[idx - 1];
+            paretoSegments.push({
+              x1: xPos(prev.effective_cost),
+              y1: yPos(prev.harmonized_score),
+              x2: px,
+              y2: py
+            });
+            directPath += ` L ${px} ${py}`;
+          }
+        });
+
+        svgContent += `
+          <path d="${directPath}" fill="none" stroke="#f8fafc" stroke-width="2.5" opacity="0.88" />
+        `;
+      }
+
+      // Plot Model Points (draw non-Pareto first so Pareto frontier nodes always stay on top)
+      const allPoints = models.map(m => ({
+        ...m,
+        cx: xPos(m.effective_cost),
+        cy: yPos(m.harmonized_score),
+        r: m.is_pareto ? (m.aa_only ? 6.4 : 7.5) : (m.aa_only ? 4.2 : 6.0)
+      }));
+
+      const drawOrder = [...allPoints].sort((a, b) => {
+        const rankA = a.is_pareto ? 2 : (a.aa_only ? 0 : 1);
+        const rankB = b.is_pareto ? 2 : (b.aa_only ? 0 : 1);
+        return rankA - rankB;
+      });
+
+      drawOrder.forEach(m => {
+        const { cx, cy, r } = m;
+        const isSelected = m.id === selectedModelId;
+        const fill = m.is_pareto ? "#10b981" : (m.open_weights ? "#f59e0b" : "#3b82f6");
+        const nodeOpacity = (!m.is_pareto && m.aa_only) ? 0.65 : 1.0;
+
+        // Selection halo
+        if (isSelected) {
+          svgContent += `
+            <circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="none" stroke="var(--foreground)" stroke-width="2" stroke-dasharray="2,2" />
+          `;
+        }
+        if (m.is_pareto) {
+          svgContent += `
+            <circle cx="${cx}" cy="${cy}" r="${r + 3.5}" fill="rgba(16,185,129,0.2)" />
+          `;
+        }
+
+        // Node shape (circle for proprietary, rounded rect for open-weights)
+        if (m.open_weights) {
+          svgContent += `
+            <rect
+              x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" rx="3"
+              fill="${fill}" fill-opacity="${nodeOpacity}" stroke="var(--card)" stroke-width="1.5"
+              class="cursor-pointer transition-transform"
+              onclick="selectModel('${m.id}')"
+              onmouseenter="showTooltip(event, '${m.id}')"
+              onmouseleave="hideTooltip()"
+            />
+          `;
+        } else {
+          svgContent += `
+            <circle
+              cx="${cx}" cy="${cy}" r="${r}"
+              fill="${fill}" fill-opacity="${nodeOpacity}" stroke="var(--card)" stroke-width="1.5"
+              class="cursor-pointer transition-transform"
+              onclick="selectModel('${m.id}')"
+              onmouseenter="showTooltip(event, '${m.id}')"
+              onmouseleave="hideTooltip()"
+            />
+          `;
+        }
+      });
+
+      // Place labels ONLY for Pareto frontier models, using collision-avoidance against the white frontier line, nodes, and chart borders
+      const placedLabelBoxes = [];
+      const paretoPoints = allPoints.filter(m => m.is_pareto).sort((a, b) => a.effective_cost - b.effective_cost);
+      const paretoFamilyCounts = {};
+      paretoPoints.forEach(m => {
+        const fam = m.family || m.short_name;
+        paretoFamilyCounts[fam] = (paretoFamilyCounts[fam] || 0) + 1;
+      });
+      const densePareto = paretoPoints.length > 8;
+      const labelFontSize = densePareto ? 10.5 : 12;
+      const charWidth = densePareto ? 5.9 : 6.8;
+
+      paretoPoints.forEach(m => {
+        const { cx, cy } = m;
+        const fam = m.family || m.short_name;
+        const labelText = (paretoFamilyCounts[fam] > 1 && m.effort && !m.short_name.includes("("))
+          ? `${m.short_name} (${m.effort})`
+          : m.short_name;
+        const estWidth = labelText.length * charWidth + 6;
+        const candidates = [
+          { anchor: "middle", lx: cx,      ly: cy - 13 }, // Top-Center
+          { anchor: "middle", lx: cx,      ly: cy + 21 }, // Bottom-Center
+          { anchor: "start",  lx: cx + 11, ly: cy + 15 }, // Bottom-Right
+          { anchor: "end",    lx: cx - 11, ly: cy - 10 }, // Top-Left
+          { anchor: "start",  lx: cx + 12, ly: cy + 4  }, // Right
+          { anchor: "end",    lx: cx - 12, ly: cy + 4  }, // Left
+          { anchor: "start",  lx: cx + 10, ly: cy - 10 }, // Top-Right
+          { anchor: "end",    lx: cx - 10, ly: cy + 17 }, // Bottom-Left
+          { anchor: "end",    lx: cx - 12, ly: cy - 20 }, // Higher Top-Left
+          { anchor: "start",  lx: cx + 12, ly: cy + 24 }, // Lower Bottom-Right
+          { anchor: "middle", lx: cx,      ly: cy - 24 }, // Higher Top-Center
+          { anchor: "middle", lx: cx,      ly: cy + 31 }  // Lower Bottom-Center
+        ];
+
+        let bestCand = candidates[0];
+        let bestPenalty = Infinity;
+
+        candidates.forEach((cand, idx) => {
+          const x1 = cand.anchor === "middle" ? cand.lx - estWidth / 2 : (cand.anchor === "start" ? cand.lx : cand.lx - estWidth);
+          const x2 = x1 + estWidth;
+          const y1 = cand.ly - (labelFontSize - 1);
+          const y2 = cand.ly + 3;
+
+          let penalty = idx >= 8 ? 120 : 0; // Prefer closer offsets when unobstructed
+
+          // Keep inside plot bounds
+          if (x1 < padL + 4 || x2 > W - 8 || y1 < 6 || y2 > padT + plotH - 4) {
+            penalty += 10000;
+          }
+
+          // Avoid crossing any Pareto line segment
+          paretoSegments.forEach(seg => {
+            for (let k = 0; k <= 24; k++) {
+              const t = k / 24;
+              const sx = seg.x1 + (seg.x2 - seg.x1) * t;
+              const sy = seg.y1 + (seg.y2 - seg.y1) * t;
+              if (sx >= x1 - 4 && sx <= x2 + 4 && sy >= y1 - 4 && sy <= y2 + 4) {
+                penalty += 5000;
+                break;
+              }
+            }
+          });
+
+          // Avoid overlapping model nodes
+          allPoints.forEach(pt => {
+            const padRNode = pt.r + 3;
+            if (pt.cx >= x1 - padRNode && pt.cx <= x2 + padRNode && pt.cy >= y1 - padRNode && pt.cy <= y2 + padRNode) {
+              penalty += pt.is_pareto ? 4000 : (pt.aa_only ? 150 : 350);
+            }
+          });
+
+          // Avoid overlapping previously placed Pareto labels
+          placedLabelBoxes.forEach(box => {
+            const overlaps = !(x2 + 4 < box.x1 || x1 - 4 > box.x2 || y2 + 2 < box.y1 || y1 - 2 > box.y2);
+            if (overlaps) penalty += 8000;
+          });
+
+          if (penalty < bestPenalty) {
+            bestPenalty = penalty;
+            bestCand = { ...cand, x1, y1, x2, y2 };
+          }
+        });
+
+        placedLabelBoxes.push(bestCand);
+
+        svgContent += `
+          <text
+            x="${bestCand.lx}" y="${bestCand.ly}"
+            text-anchor="${bestCand.anchor}"
+            fill="#34d399"
+            font-size="${labelFontSize}"
+            font-weight="700"
+            style="paint-order: stroke; stroke: var(--background); stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round;"
+            class="cursor-pointer"
+            onclick="selectModel('${m.id}')"
+            onmouseenter="showTooltip(event, '${m.id}')"
+            onmouseleave="hideTooltip()"
+          >${labelText}</text>
+        `;
+      });
+
+      svg.innerHTML = svgContent;
+    }
+
+    function showTooltip(evt, modelId) {
+      const m = lastEvaluatedModels.find(x => x.id === modelId);
+      if (!m) return;
+      const tip = document.getElementById("chartTooltip");
+      const valsSummary = (m.vals_target_score !== null && m.vals_target_score !== undefined)
+        ? `${m.vals_target_score.toFixed(2)}% (${formatCost(m.vals_target_cost)})`
+        : "— (AA-Only Effort)";
+      tip.innerHTML = `
+        <div class="font-bold text-sm text-[var(--foreground)] flex items-center justify-between gap-2">
+          <span>#${m.rank} ${m.name}</span>
+          ${m.is_pareto ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-xs">★ Pareto</span>' : ''}
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] mb-2">${m.provider} &bull; ${m.open_weights ? 'Open-Weights' : 'Proprietary API'}${m.effort ? ` &bull; ${m.effort} Effort` : ''}</div>
+        <div class="space-y-1 text-xs border-t border-[var(--border)] pt-1.5">
+          <div class="flex justify-between gap-4"><span>Active Score:</span><strong class="text-[var(--foreground)]">${m.harmonized_score.toFixed(2)}%</strong></div>
+          <div class="flex justify-between gap-4"><span>Expected Cost / Task:</span><strong class="text-[var(--foreground)]">${formatCost(m.harmonized_cost)}</strong></div>
+          <div class="flex justify-between gap-4"><span>Cost / Successful Task:</span><strong class="text-[var(--foreground)]">${formatCost(m.cost_per_success)}</strong></div>
+          <div class="flex justify-between gap-4 text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]">
+            <span>Official AA v5.1:</span><span>${m.aa_target_score.toFixed(1)}% (${formatCost(m.aa_target_cost)})</span>
+          </div>
+          <div class="flex justify-between gap-4 text-[var(--muted-foreground)]">
+            <span>Official Vals v2.3:</span><span>${valsSummary}</span>
+          </div>
+        </div>
+      `;
+      tip.classList.remove("hidden");
+      tip.style.left = Math.min(window.innerWidth - 280, evt.clientX + 14) + "px";
+      tip.style.top = Math.max(12, evt.clientY - 20) + "px";
+    }
+
+    function hideTooltip() {
+      document.getElementById("chartTooltip").classList.add("hidden");
+    }
+
+    function selectModel(modelId) {
+      selectedModelId = modelId;
+      updateAll();
+    }
+
+    function renderParetoCards(models) {
+      const pareto = models.filter(m => m.is_pareto).sort((a, b) => a.effective_cost - b.effective_cost);
+      document.getElementById("paretoCountBadge").textContent = `${pareto.length} Pareto-Optimal Models`;
+      const grid = document.getElementById("paretoCardsGrid");
+
+      let html = "";
+      pareto.forEach((m, idx) => {
+        let marginalText = "Baseline Cheapest Anchor";
+        if (idx > 0) {
+          const prev = pareto[idx - 1];
+          const dScore = m.harmonized_score - prev.harmonized_score;
+          const dCost = m.effective_cost - prev.effective_cost;
+          const marginalPerPt = dScore > 0 ? dCost / dScore : 0;
+          const prevLabel = (prev.effort && !prev.short_name.includes("(")) ? `${prev.short_name} (${prev.effort})` : prev.short_name;
+          marginalText = `+${formatCost(marginalPerPt)} per +1% vs ${prevLabel}`;
+        }
+
+        const isSel = m.id === selectedModelId;
+        html += `
+          <div
+            onclick="selectModel('${m.id}')"
+            class="cursor-pointer rounded-xl p-3 border transition ${isSel ? 'border-emerald-500 bg-emerald-500/10' : 'border-[var(--border)] bg-[var(--background)] hover:opacity-90'}"
+          >
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-xs font-bold text-emerald-500">Step ${idx + 1} &bull; Rank #${m.rank}</span>
+              <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">
+                ${formatCost(m.effective_cost)}${costMode === 'per_success' ? '/succ' : '/task'}
+              </span>
+            </div>
+            <div class="text-sm font-bold text-[var(--foreground)] truncate">${m.name}</div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="text-base font-extrabold text-[var(--foreground)]">${m.harmonized_score.toFixed(2)}%</span>
+              <span class="text-xs text-[var(--muted-foreground)]">${m.provider}</span>
+            </div>
+            <div class="mt-2 pt-1.5 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] truncate" title="${marginalText}">
+              ${marginalText}
+            </div>
+          </div>
+        `;
+      });
+
+      grid.innerHTML = html;
+    }
+
+    function renderModelInspector(models) {
+      let m = models.find(x => x.id === selectedModelId);
+      if (!m) {
+        const prevFull = MODELS.find(x => x.id === selectedModelId);
+        if (prevFull && prevFull.family) {
+          m = models.find(x => x.family === prevFull.family);
+        }
+        if (!m) m = models[0];
+        if (m) selectedModelId = m.id;
+      }
+      if (!m) return;
+      const card = document.getElementById("modelInspectorCard");
+
+      // Sort sub-benchmarks by active weight descending
+      const activeSubs = [...m.subBreakdown].sort((a, b) => b.weight_pct - a.weight_pct);
+
+      let rowsHtml = "";
+      activeSubs.forEach(s => {
+        const meta = CATEGORY_META[s.category];
+        const isNull = s.raw_score === null || s.raw_score === undefined;
+        const mutedClass = (s.weight_pct <= 0.01 || isNull) ? "opacity-45" : "";
+        rowsHtml += `
+          <tr class="border-b border-[var(--border)] ${mutedClass}">
+            <td class="py-1.5 px-2 font-medium text-[var(--foreground)]">
+              <span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${meta.color}"></span>
+              ${s.name}
+            </td>
+            <td class="py-1.5 px-2 text-[var(--muted-foreground)]">${s.category}</td>
+            <td class="py-1.5 px-2 text-right font-semibold">${s.weight_pct.toFixed(1)}%</td>
+            <td class="py-1.5 px-2 text-right font-semibold">${isNull ? "—" : s.raw_score.toFixed(2) + "%"}</td>
+            <td class="py-1.5 px-2 text-right font-mono">${isNull ? "—" : formatCost(s.cost_per_task)}</td>
+            <td class="py-1.5 px-2 text-right text-[var(--muted-foreground)]">${isNull ? "—" : "+" + s.weighted_score_contrib.toFixed(2) + " pts"}</td>
+            <td class="py-1.5 px-2 text-right text-[var(--muted-foreground)]">${isNull ? "—" : "+" + formatCost(s.weighted_cost_contrib)}</td>
+          </tr>
+        `;
+      });
+
+      card.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Selected Model Deep-Dive:</span>
+              ${m.is_pareto ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-500">★ Pareto Frontier</span>' : '<span class="px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">Dominated by Pareto Frontier</span>'}
+              ${m.aa_only ? '<span class="px-2 py-0.5 rounded-full text-xs font-medium border border-blue-500/40 text-blue-400">AA-Only Lower Effort</span>' : ''}
+            </div>
+            <h3 class="text-base font-bold text-[var(--foreground)] mt-0.5">
+              #${m.rank} ${m.name} <span class="text-xs font-normal text-[var(--muted-foreground)]">(${m.provider} &bull; API: $${m.price_input_1m}/$${m.price_output_1m} per 1M tok)</span>
+            </h3>
+          </div>
+          <div class="flex items-center gap-4 shrink-0">
+            <div class="text-right">
+              <div class="text-xs text-[var(--muted-foreground)]">Active Score</div>
+              <div class="text-lg font-extrabold text-[var(--foreground)]">${m.harmonized_score.toFixed(2)}%</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-[var(--muted-foreground)]">Expected Cost / Task</div>
+              <div class="text-lg font-extrabold text-[var(--foreground)]">${formatCost(m.harmonized_cost)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-1.5 px-2">Sub-Benchmark</th>
+                <th class="py-1.5 px-2">Pillar</th>
+                <th class="py-1.5 px-2 text-right">Your Weight</th>
+                <th class="py-1.5 px-2 text-right">Model Score</th>
+                <th class="py-1.5 px-2 text-right">Est. $/Task</th>
+                <th class="py-1.5 px-2 text-right">Score Contrib</th>
+                <th class="py-1.5 px-2 text-right">Cost Contrib</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderLeaderboard(models) {
+      const paretoOnly = document.getElementById("filterParetoOnly").checked;
+      const filtered = paretoOnly ? models.filter(m => m.is_pareto) : models;
+      const tbody = document.getElementById("leaderboardBody");
+
+      let html = "";
+      filtered.forEach(m => {
+        const isSel = m.id === selectedModelId;
+        const shiftStr = m.rank_shift_vs_aa > 0
+          ? `<span class="text-emerald-500 font-semibold">&uarr; +${m.rank_shift_vs_aa}</span>`
+          : m.rank_shift_vs_aa < 0
+            ? `<span class="text-rose-400 font-semibold">&darr; ${m.rank_shift_vs_aa}</span>`
+            : `<span class="text-[var(--muted-foreground)]">&mdash; 0</span>`;
+
+        html += `
+          <tr
+            onclick="selectModel('${m.id}')"
+            class="cursor-pointer transition ${isSel ? 'bg-[var(--background)] font-semibold' : 'hover:opacity-85'}"
+          >
+            <td class="py-2.5 px-3 font-bold">#${m.rank}</td>
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-[var(--foreground)]">${m.name}</span>
+                ${m.open_weights ? '<span class="px-1.5 py-0.2 rounded text-xs border border-amber-500/40 text-amber-400">Open</span>' : ''}
+                ${m.aa_only ? '<span class="px-1.5 py-0.2 rounded text-xs border border-blue-500/40 text-blue-400">AA Only</span>' : ''}
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${m.provider}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-sm text-[var(--foreground)]">${m.harmonized_score.toFixed(2)}%</td>
+            <td class="py-2.5 px-3 text-right font-mono font-semibold text-[var(--foreground)]">${formatCost(m.harmonized_cost)}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-[var(--muted-foreground)]">${formatCost(m.cost_per_success)}</td>
+            <td class="py-2.5 px-3 text-center">
+              ${m.is_pareto
+                ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-500">★ Pareto Frontier</span>'
+                : '<span class="text-xs text-[var(--muted-foreground)]">Sub-optimal</span>'}
+            </td>
+            <td class="py-2.5 px-3 text-right text-[var(--muted-foreground)]">
+              ${m.aa_target_score.toFixed(1)}% <span class="font-mono">(${formatCost(m.aa_target_cost)})</span>
+            </td>
+            <td class="py-2.5 px-3 text-right text-[var(--muted-foreground)]">
+              ${(m.vals_target_score !== null && m.vals_target_score !== undefined)
+                ? `${m.vals_target_score.toFixed(2)}% <span class="font-mono">(${formatCost(m.vals_target_cost)})</span>`
+                : '<span class="opacity-55">— (AA Only)</span>'}
+            </td>
+            <td class="py-2.5 px-3 text-right">${shiftStr}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function renderMatrixTable() {
+      const tbl = document.getElementById("matrixTable");
+      const models = lastEvaluatedModels.length ? lastEvaluatedModels : evaluateCurrentModels();
+      const matrixTitleEl = document.getElementById("matrixTitle");
+      if (matrixTitleEl) {
+        matrixTitleEl.innerHTML = `Full ${models.length}-Config &times; 16-Sub-Benchmark Matrix`;
+      }
+
+      let thead = `
+        <thead>
+          <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <th class="py-2 px-2.5 sticky left-0 bg-[var(--card)] z-10">Model</th>
+            <th class="py-2 px-2 text-right">Active</th>
+      `;
+      SUB_BENCHMARKS.forEach(b => {
+        const meta = CATEGORY_META[b.category];
+        thead += `
+          <th class="py-2 px-2 text-right whitespace-nowrap" title="${b.name} (${b.category})">
+            <div class="inline-flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full inline-block" style="background:${meta.color}"></span>
+              <span>${b.short_name}</span>
+            </div>
+          </th>
+        `;
+      });
+      thead += `</tr></thead>`;
+
+      let tbody = `<tbody class="divide-y divide-[var(--border)]">`;
+      models.forEach(m => {
+        tbody += `
+          <tr class="hover:opacity-90">
+            <td class="py-2 px-2.5 font-semibold text-[var(--foreground)] sticky left-0 bg-[var(--card)] whitespace-nowrap">
+              #${m.rank} ${m.name}
+            </td>
+            <td class="py-2 px-2 text-right font-bold whitespace-nowrap">
+              ${matrixMode === "score"
+                ? m.harmonized_score.toFixed(1) + "%"
+                : matrixMode === "cost"
+                  ? formatCost(m.harmonized_cost)
+                  : `${m.harmonized_score.toFixed(1)}% (${formatCost(m.harmonized_cost)})`}
+            </td>
+        `;
+
+        SUB_BENCHMARKS.forEach(b => {
+          const sc = m.scores[b.id];
+          const co = m.costs[b.id];
+          let cellText = "—";
+          if (sc !== null && sc !== undefined) {
+            if (matrixMode === "score") cellText = `${sc.toFixed(1)}%`;
+            else if (matrixMode === "cost") cellText = formatCost(co);
+            else cellText = `${sc.toFixed(1)}% / ${formatCost(co)}`;
+          }
+
+          tbody += `<td class="py-2 px-2 text-right font-mono whitespace-nowrap text-[var(--muted-foreground)] ${sc === null ? 'opacity-40' : ''}">${cellText}</td>`;
+        });
+
+        tbody += `</tr>`;
+      });
+      tbody += `</tbody>`;
+      tbl.innerHTML = thead + tbody;
+    }
+
+    function buildMethodologyTable() {
+      const tbody = document.getElementById("methodologyBenchTable");
+      let html = "";
+      SUB_BENCHMARKS.forEach(b => {
+        const meta = CATEGORY_META[b.category];
+        html += `
+          <tr>
+            <td class="py-2 px-3 font-semibold text-[var(--foreground)]">${b.name}</td>
+            <td class="py-2 px-3 text-[var(--muted-foreground)]">${b.source}</td>
+            <td class="py-2 px-3">
+              <span class="px-2 py-0.5 rounded text-xs font-medium" style="background:${meta.badgeBg};color:${meta.badgeText}">
+                ${b.category}
+              </span>
+            </td>
+            <td class="py-2 px-3 text-right font-mono">${b.tasks}</td>
+            <td class="py-2 px-3 text-right font-mono">${b.aa_weight.toFixed(1)}%</td>
+            <td class="py-2 px-3 text-right font-mono">${b.vals_weight.toFixed(2)}%</td>
+            <td class="py-2 px-3 text-right font-mono font-semibold">${b.default_harmonized_weight.toFixed(1)}%</td>
+            <td class="py-2 px-3 text-right font-mono text-[var(--muted-foreground)]">
+              ${b.avg_input_tokens_k}k / ${b.avg_cached_tokens_k}k / ${b.avg_output_tokens_k}k
+            </td>
+            <td class="py-2 px-3 text-[var(--muted-foreground)]">${b.description}</td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function exportCSV() {
+      const models = lastEvaluatedModels.length ? lastEvaluatedModels : evaluateCurrentModels();
+      const headers = [
+        "Rank", "Model", "Provider", "Effort", "Open_Weights", "Active_Score_Pct",
+        "Active_Cost_Per_Task_USD", "Quality_Adjusted_Cost_Per_Success_USD",
+        "Is_Pareto_Frontier", "AA_v5_1_Official_Score", "AA_v5_1_Official_Cost",
+        "Vals_v2_3_Official_Score", "Vals_v2_3_Official_Cost"
+      ];
+      const rows = models.map(m => [
+        m.rank,
+        `"${m.name}"`,
+        `"${m.provider}"`,
+        `"${m.effort || 'Max'}"`,
+        m.open_weights,
+        m.harmonized_score.toFixed(2),
+        m.harmonized_cost.toFixed(4),
+        m.cost_per_success.toFixed(4),
+        m.is_pareto,
+        m.aa_target_score.toFixed(2),
+        m.aa_target_cost.toFixed(4),
+        m.vals_target_score !== null && m.vals_target_score !== undefined ? m.vals_target_score.toFixed(2) : "",
+        m.vals_target_cost !== null && m.vals_target_cost !== undefined ? m.vals_target_cost.toFixed(4) : ""
+      ]);
+      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", `harmonized_ai_benchmark_${activePreset}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    init();
+  </script>
+</body>
+</html>
