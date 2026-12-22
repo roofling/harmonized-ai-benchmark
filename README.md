@@ -1,6 +1,8 @@
 # Harmonized AI Benchmark
 
-Interactive Pareto Frontier & Custom Weight Explorer combining the **Artificial Analysis Intelligence Index (v5.1)** and the **Vals AI Index (v2.3)** into a unified quality-and-cost benchmark.
+**[Open the Live Interactive Explorer →](https://roofling.github.io/harmonized-ai-benchmark/)**
+
+Interactive Pareto Frontier & Custom Weight Explorer combining the **Artificial Analysis Intelligence Index (v5.1)** and the **Vals AI Index (v2.3)** into a unified quality-and-cost benchmark. Published automatically via GitHub Pages from [`index.html`](index.html) on every push to `main`.
 
 ## Overview
 

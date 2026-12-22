@@ -7,6 +7,7 @@ description: Repository layout and build, test, and Git publish commands for the
 ## Environment & Resources
 
 - **GitHub repository**: `roofling/harmonized-ai-benchmark` (cloned automatically into `/home/antigravity/roofling/harmonized-ai-benchmark` as the default working directory)
+- **Live GitHub Pages URL**: `https://roofling.github.io/harmonized-ai-benchmark/` (auto-published from `index.html` on `main`)
 - **Canonical HTML deliverable**: `index.html` in the repository root
 - **Runtime**: Python 3 standard library only (`python3`), plus `git` and `gh` CLI.
 
