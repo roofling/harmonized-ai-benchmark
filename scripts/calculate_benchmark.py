@@ -118,6 +118,7 @@ def evaluate_models(
             "family": m.get("family", m["short_name"]),
             "effort": m.get("effort", "Max"),
             "is_max_effort": m.get("is_max_effort", True),
+            "is_vals_matched": m.get("is_vals_matched", not m.get("aa_only", False)),
             "aa_only": m.get("aa_only", False),
             "provider": m["provider"],
             "tier": m["tier"],
@@ -193,7 +194,13 @@ def main():
     )
     parser.add_argument("--score-mode", choices=["raw", "minmax"], default="raw")
     parser.add_argument("--cost-mode", choices=["per_task", "per_success"], default="per_task")
-    parser.add_argument("--max-only", action="store_true", help="Exclude lower-effort AA-only variants even in AA-only presets")
+    parser.add_argument(
+        "--vals-matched-only",
+        "--max-only",
+        dest="vals_matched_only",
+        action="store_true",
+        help="Exclude additional AA-only effort variants even in AA-only presets (restrict to the 12 Vals-matched configs)"
+    )
     parser.add_argument("--export-csv", type=str, help="Optional path to export results as CSV")
     args = parser.parse_args()
 
@@ -204,7 +211,7 @@ def main():
         weights,
         score_mode=args.score_mode,
         cost_mode=args.cost_mode,
-        include_lower_efforts=not args.max_only,
+        include_lower_efforts=not args.vals_matched_only,
     )
 
     print(

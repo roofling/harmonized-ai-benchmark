@@ -287,45 +287,48 @@ SUB_BENCHMARKS = [
     },
 ]
 
-# 12 primary Max/High reasoning models evaluated on BOTH Artificial Analysis Intelligence Index v5.1
-# and Vals Index v2.3, with locked live sub-benchmark scores for AutomationBench-AA 1.5, GDP.pdf v1.1,
+# 12 primary models evaluated on BOTH Artificial Analysis Intelligence Index v5.1
+# and Vals Index v2.3, strictly matched to the EXACT reasoning effort setting used by
+# Vals Index for each model (6 Max, 1 XHigh, 5 High) so blended comparisons are apples-to-apples.
+# Locked live AA v5.1 sub-benchmark scores are used for AutomationBench-AA 1.5, GDP.pdf v1.1,
 # FrontierCode-AA 2.0, Terminal-Bench 4.1, HLE-Diamond, TB-Science 0.1, and FrontierPhysics.
 RAW_MODELS = [
     {
-        "id": "claude_fable_5_2_max",
-        "name": "Claude Fable 5.2 (Max)",
-        "short_name": "Claude Fable 5.2",
-        "family": "Claude Fable 5.2",
-        "effort": "Max",
-        "is_max_effort": True,
+        "id": "claude_opus_5_6_high",
+        "name": "Claude Opus 5.6 (High)",
+        "short_name": "Claude Opus 5.6",
+        "family": "Claude Opus 5.6",
+        "effort": "High",
+        "is_max_effort": False,
+        "is_vals_matched": True,
         "aa_only": False,
         "provider": "Anthropic",
-        "tier": "Frontier Flagship",
+        "tier": "Frontier Pareto Leader",
         "open_weights": False,
-        "price_input_1m": 8.00,
+        "price_input_1m": 4.00,
         "price_cached_1m": 0.20,
-        "price_output_1m": 40.00,
-        "aa_target_score": 62.0,     # #1 on AA v5.1 (Pareto Frontier!)
-        "aa_target_cost": 32.63,     # Published AA v5.1 Cost/Task ($32.63 Max)
-        "vals_target_score": 70.35,  # #2 on Vals v2.3 (Pareto Frontier!)
-        "vals_target_cost": 17.93,   # Published Vals v2.3 Cost/Test ($17.93)
+        "price_output_1m": 20.00,
+        "aa_target_score": 61.0,     # Published AA v5.1 (High, matches Vals Index High)
+        "aa_target_cost": 2.20,      # Published AA v5.1 Cost/Task ($2.20 High)
+        "vals_target_score": 70.03,  # #3 on Vals v2.3 (High effort on Vals Index)
+        "vals_target_cost": 10.98,   # Published Vals v2.3 Cost/Test ($10.98)
         "scores": {
-            "aa_briefcase": 65.0,           # AA-Briefcase v1.1 (calibrated to AA v5.1 target)
-            "automation_bench": 81.3,       # Published AA v5.1 AutomationBench-AA 1.5 (81.3%)
-            "gdp_pdf": 44.4,                # Published AA v5.1 GDP.pdf v1.1 All-pass (44.4%)
-            "frontier_code": 49.0,          # Published FrontierCode-AA 2.0 (#1, 49%)
-            "terminal_bench": 65.15,        # Published Vals / Terminal-Bench 4.1 (AA TB 4.1: 62%)
-            "aa_omniscience": 67.0,         # Published AA-Omniscience v1.1 (#1; calibrated to AA v5.1 target)
-            "hle_diamond": 80.0,            # Published HLE-Diamond (#1, 80%)
-            "terminal_bench_science": 73.0, # Published TB-Science 0.1 (73%)
-            "frontier_physics": 32.9,       # Published AA v5.1 FrontierPhysics (#1 Max, 32.9%)
-            "vibe_code": 93.77,             # Published Vals v2.3 (#1)
-            "code_migration": 83.27,        # Published Vals v2.3
-            "finance_agent": 69.47,         # Published Vals v2.3 (#1)
-            "emb_excel": 77.38,             # Published Vals v2.3
-            "legal_research": 46.15,        # Published Vals v2.3
-            "hlab_legal": 13.03,            # Published Vals v2.3
-            "tax_agent": 32.09              # Published Vals v2.3
+            "aa_briefcase": 64.0,           # AA-Briefcase v1.1 (1677 Elo; calibrated to AA v5.1 High)
+            "automation_bench": 83.7,       # Published AA v5.1 AutomationBench-AA 1.5 (83.7% High)
+            "gdp_pdf": 42.2,                # Published AA v5.1 GDP.pdf v1.1 All-pass (42.2% High)
+            "frontier_code": 53.2,          # Published FrontierCode-AA 2.0 (53.2% High)
+            "terminal_bench": 67.17,        # Published Vals v2.3 Terminal-Bench 4.1 (67.17%; AA TB 4.1 High: 67.7%)
+            "aa_omniscience": 66.0,         # Published AA-Omniscience v1.1 (66 High; calibrated to AA v5.1 High)
+            "hle_diamond": 73.4,            # Published HLE-Diamond (73.4% High)
+            "terminal_bench_science": 71.9, # Published TB-Science 0.1 (71.9% High)
+            "frontier_physics": 24.4,       # Published AA v5.1 FrontierPhysics (24.4% High)
+            "vibe_code": 80.47,             # Published Vals v2.3 Vibe Code Bench v1.1.1 (80.47%)
+            "code_migration": 85.72,        # Calibrated Vals v2.3 Code Migration v1.1 Subset
+            "finance_agent": 67.90,         # Published Vals v2.3 Finance Agent v2.1 (67.90%)
+            "emb_excel": 76.48,             # Published Vals v2.3 EMB v1.1 (76.48%)
+            "legal_research": 58.65,        # Published Vals v2.3 Legal Research Bench v2 (58.65%)
+            "hlab_legal": 6.67,             # Published Vals v2.3 HLAB-Vals-1.1 (6.67%)
+            "tax_agent": 38.29              # Published Vals v2.3 Tax Agent Bench (38.29%)
         }
     },
     {
@@ -335,6 +338,7 @@ RAW_MODELS = [
         "family": "GPT-6.3 Astra",
         "effort": "Max",
         "is_max_effort": True,
+        "is_vals_matched": True,
         "aa_only": False,
         "provider": "OpenAI",
         "tier": "Frontier Pareto Leader",
@@ -342,20 +346,20 @@ RAW_MODELS = [
         "price_input_1m": 8.00,
         "price_cached_1m": 0.40,
         "price_output_1m": 40.00,
-        "aa_target_score": 61.0,     # #2 on AA v5.1 (Pareto Frontier!)
+        "aa_target_score": 61.0,     # Published AA v5.1 (Max, matches Vals Index Max)
         "aa_target_cost": 8.06,      # Published AA v5.1 Cost/Task ($8.06 Max)
-        "vals_target_score": 71.74,  # #1 on Vals v2.3 (Pareto Frontier!)
+        "vals_target_score": 71.74,  # #1 on Vals v2.3 (Max effort on Vals Index)
         "vals_target_cost": 19.70,   # Published Vals v2.3 Cost/Test ($19.70)
         "scores": {
-            "aa_briefcase": 64.0,           # AA-Briefcase v1.1 (calibrated to AA v5.1 target)
+            "aa_briefcase": 64.0,           # AA-Briefcase v1.1 (1748 Elo; calibrated to AA v5.1 target)
             "automation_bench": 82.4,       # Published AA v5.1 AutomationBench-AA 1.5 (82.4%)
             "gdp_pdf": 47.6,                # Published AA v5.1 GDP.pdf v1.1 All-pass (47.6%)
-            "frontier_code": 47.8,          # Published FrontierCode-AA 2.0 (47.8%)
-            "terminal_bench": 71.72,        # Published Vals v2.3 Terminal-Bench 4.1 (71.72%; AA TB 4.1: 66%)
-            "aa_omniscience": 59.0,         # AA-Omniscience v1.1 (59% acc; calibrated to AA v5.1 target)
-            "hle_diamond": 74.0,            # Published HLE-Diamond (74%)
-            "terminal_bench_science": 79.0, # Published TB-Science 0.1 (#1 Max, 79%; Persistent 83%)
-            "frontier_physics": 28.5,       # Published AA v5.1 FrontierPhysics (28.5% Max; Persistent 35.2%)
+            "frontier_code": 48.4,          # Published FrontierCode-AA 2.0 (48.4%)
+            "terminal_bench": 71.72,        # Published Vals v2.3 Terminal-Bench 4.1 (71.72%; AA TB 4.1: 66.2%)
+            "aa_omniscience": 43.0,         # Published AA-Omniscience v1.1 (43; calibrated to AA v5.1 target)
+            "hle_diamond": 73.9,            # Published HLE-Diamond (73.9%)
+            "terminal_bench_science": 82.9, # Published TB-Science 0.1 (#1 Max, 82.9%)
+            "frontier_physics": 35.2,       # Published AA v5.1 FrontierPhysics (#1 Max, 35.2%)
             "vibe_code": 85.22,             # Published Vals v2.3 Vibe Code Bench v1.1.1 (85.22%)
             "code_migration": 89.60,        # Published Vals v2.3 Code Migration v1.1 Subset (89.6%)
             "finance_agent": 65.95,         # Published Vals v2.3 Finance Agent v2.1 (65.95%)
@@ -366,12 +370,51 @@ RAW_MODELS = [
         }
     },
     {
+        "id": "claude_fable_5_2_high",
+        "name": "Claude Fable 5.2 (High)",
+        "short_name": "Claude Fable 5.2",
+        "family": "Claude Fable 5.2",
+        "effort": "High",
+        "is_max_effort": False,
+        "is_vals_matched": True,
+        "aa_only": False,
+        "provider": "Anthropic",
+        "tier": "Frontier Flagship",
+        "open_weights": False,
+        "price_input_1m": 8.00,
+        "price_cached_1m": 0.20,
+        "price_output_1m": 40.00,
+        "aa_target_score": 58.0,     # Published AA v5.1 (High, matches Vals Index High)
+        "aa_target_cost": 11.00,     # Published AA v5.1 Cost/Task ($11.00 High)
+        "vals_target_score": 70.35,  # #2 on Vals v2.3 (High effort on Vals Index)
+        "vals_target_cost": 17.93,   # Published Vals v2.3 Cost/Test ($17.93)
+        "scores": {
+            "aa_briefcase": 62.0,           # AA-Briefcase v1.1 (1672 Elo; calibrated to AA v5.1 High)
+            "automation_bench": 68.6,       # Published AA v5.1 AutomationBench-AA 1.5 (68.6% High)
+            "gdp_pdf": 41.6,                # Published AA v5.1 GDP.pdf v1.1 All-pass (41.6% High)
+            "frontier_code": 49.1,          # Published FrontierCode-AA 2.0 (49.1% High)
+            "terminal_bench": 66.16,        # Published Vals v2.3 Terminal-Bench 4.1 (66.16%; AA TB 4.1 High: 60.1%)
+            "aa_omniscience": 64.0,         # Published AA-Omniscience v1.1 (64 High; calibrated to AA v5.1 High)
+            "hle_diamond": 73.8,            # Published HLE-Diamond (73.8% High)
+            "terminal_bench_science": 70.0, # Published TB-Science 0.1 (70.0% High)
+            "frontier_physics": 26.3,       # Published AA v5.1 FrontierPhysics (26.3% High)
+            "vibe_code": 83.52,             # Published Vals v2.3 Vibe Code Bench v1.1.1 (83.52%)
+            "code_migration": 83.27,        # Published Vals v2.3 Code Migration v1.1 (calibrated to subset)
+            "finance_agent": 69.47,         # Published Vals v2.3 Finance Agent v2.1 (#1, 69.47%)
+            "emb_excel": 77.38,             # Published Vals v2.3 EMB v1.1 (77.38%)
+            "legal_research": 50.48,        # Published Vals v2.3 Legal Research Bench v2 (50.48%)
+            "hlab_legal": 5.00,             # Published Vals v2.3 HLAB-Vals-1.1 (5.00%)
+            "tax_agent": 32.09              # Published Vals v2.3 Tax Agent Bench (32.09%)
+        }
+    },
+    {
         "id": "gemini_4_neon_xhigh",
         "name": "Gemini 4 Neon (XHigh)",
         "short_name": "Gemini 4 Neon",
         "family": "Gemini 4 Neon",
         "effort": "XHigh",
         "is_max_effort": True,
+        "is_vals_matched": True,
         "aa_only": False,
         "provider": "Google DeepMind",
         "tier": "Frontier Pareto Leader",
@@ -379,19 +422,19 @@ RAW_MODELS = [
         "price_input_1m": 3.00,
         "price_cached_1m": 0.15,
         "price_output_1m": 15.00,
-        "aa_target_score": 59.0,     # #3 on AA v5.1
+        "aa_target_score": 59.0,     # Published AA v5.1 (XHigh, matches Vals Index XHigh)
         "aa_target_cost": 7.52,      # Published AA v5.1 Cost/Task ($7.52 XHigh)
-        "vals_target_score": 69.76,  # #3 on Vals v2.3 (Pareto Frontier!)
-        "vals_target_cost": 7.36,    # Published Vals v2.3 Cost/Test ($7.36)
+        "vals_target_score": 69.76,  # #4 on Vals v2.3 (XHigh effort on Vals Index)
+        "vals_target_cost": 7.36,    # Published Vals v2.3 Cost/Test ($7.364)
         "scores": {
-            "aa_briefcase": 66.0,           # AA-Briefcase v1.1 (calibrated to AA v5.1 target)
-            "automation_bench": 89.3,       # Published AA v5.1 AutomationBench-AA 1.5 (#1, 89.3%)
+            "aa_briefcase": 66.0,           # AA-Briefcase v1.1 (1691 Elo; calibrated to AA v5.1 target)
+            "automation_bench": 89.3,       # Published AA v5.1 AutomationBench-AA 1.5 (89.3%)
             "gdp_pdf": 41.0,                # Published AA v5.1 GDP.pdf v1.1 All-pass (41.0%)
             "frontier_code": 44.4,          # Published FrontierCode-AA 2.0 (44.4% XHigh)
-            "terminal_bench": 63.6,         # Published Terminal-Bench 4.1 (65% AA / 63.6% anchor)
-            "aa_omniscience": 55.0,         # AA-Omniscience v1.1 (calibrated to AA v5.1 target)
+            "terminal_bench": 63.6,         # Published Terminal-Bench 4.1 (65.2% AA / 63.6% anchor)
+            "aa_omniscience": 55.0,         # Published AA-Omniscience v1.1 (55; calibrated to AA v5.1 target)
             "hle_diamond": 71.3,            # Published HLE-Diamond (71.3% XHigh)
-            "terminal_bench_science": 70.0, # Published TB-Science 0.1 (70% XHigh)
+            "terminal_bench_science": 70.0, # Published TB-Science 0.1 (70.0% XHigh)
             "frontier_physics": 24.6,       # Published AA v5.1 FrontierPhysics (24.6% XHigh)
             "vibe_code": 93.70,             # Published Vals v2.3 Vibe Code Bench
             "code_migration": 73.75,        # Calibrated Vals v2.3 component
@@ -409,6 +452,7 @@ RAW_MODELS = [
         "family": "Gemini 4 Carbon",
         "effort": "High",
         "is_max_effort": True,
+        "is_vals_matched": True,
         "aa_only": False,
         "provider": "Google DeepMind",
         "tier": "Frontier Flagship",
@@ -416,9 +460,9 @@ RAW_MODELS = [
         "price_input_1m": 4.00,
         "price_cached_1m": 0.20,
         "price_output_1m": 20.00,
-        "aa_target_score": 55.0,     # Published AA v5.1 (High)
+        "aa_target_score": 55.0,     # Published AA v5.1 (High, matches Vals Index High)
         "aa_target_cost": 8.80,      # Published AA v5.1 Cost/Task ($8.80 High)
-        "vals_target_score": 69.27,  # #5 on Vals v2.3
+        "vals_target_score": 69.27,  # #6 on Vals v2.3 (High effort on Vals Index)
         "vals_target_cost": 10.51,   # Published Vals v2.3 Cost/Test ($10.51)
         "scores": {
             "aa_briefcase": 62.4,
@@ -440,114 +484,41 @@ RAW_MODELS = [
         }
     },
     {
-        "id": "claude_opus_5_5_max",
-        "name": "Claude Opus 5.5 (Max)",
-        "short_name": "Claude Opus 5.5",
-        "family": "Claude Opus 5.5",
-        "effort": "Max",
-        "is_max_effort": True,
+        "id": "claude_sonnet_5_6_high",
+        "name": "Claude Sonnet 5.6 (High)",
+        "short_name": "Claude Sonnet 5.6",
+        "family": "Claude Sonnet 5.6",
+        "effort": "High",
+        "is_max_effort": False,
+        "is_vals_matched": True,
         "aa_only": False,
         "provider": "Anthropic",
-        "tier": "Frontier Flagship",
-        "open_weights": False,
-        "price_input_1m": 4.00,
-        "price_cached_1m": 0.40,
-        "price_output_1m": 20.00,
-        "aa_target_score": 55.0,     # Published AA v5.1 (Max)
-        "aa_target_cost": 12.22,     # Published AA v5.1 Cost/Task ($12.22 Max)
-        "vals_target_score": 68.60,  # #6 on Vals v2.3
-        "vals_target_cost": 24.93,   # Published Vals v2.3 Cost/Test ($24.93)
-        "scores": {
-            "aa_briefcase": 64.2,
-            "automation_bench": 64.7,       # Published AA v5.1 AutomationBench-AA 1.5 (64.7%)
-            "gdp_pdf": 39.4,                # Published AA v5.1 GDP.pdf v1.1 All-pass (39.4%)
-            "frontier_code": 47.0,          # Published FrontierCode-AA 2.0 (47%)
-            "terminal_bench": 60.0,         # Published Terminal-Bench 4.1 (60%)
-            "aa_omniscience": 56.8,
-            "hle_diamond": 68.0,            # Published HLE-Diamond (68%)
-            "terminal_bench_science": 59.0, # Published TB-Science 0.1 (59%)
-            "frontier_physics": 23.9,       # Published AA v5.1 FrontierPhysics (23.9%)
-            "vibe_code": 88.4,
-            "code_migration": 77.8,
-            "finance_agent": 68.4,
-            "emb_excel": 74.2,
-            "legal_research": 52.4,
-            "hlab_legal": 21.0,
-            "tax_agent": 46.5
-        }
-    },
-    {
-        "id": "claude_sonnet_5_5_max",
-        "name": "Claude Sonnet 5.5 (Max)",
-        "short_name": "Claude Sonnet 5.5",
-        "family": "Claude Sonnet 5.5",
-        "effort": "Max",
-        "is_max_effort": True,
-        "aa_only": False,
-        "provider": "Anthropic",
-        "tier": "Frontier Flagship",
+        "tier": "Frontier High-Efficiency",
         "open_weights": False,
         "price_input_1m": 2.00,
         "price_cached_1m": 0.10,
         "price_output_1m": 10.00,
-        "aa_target_score": 52.0,     # Published AA v5.1 (Max)
-        "aa_target_cost": 12.25,     # Published AA v5.1 Cost/Task ($12.25 Max)
-        "vals_target_score": 69.67,  # #4 on Vals v2.3
-        "vals_target_cost": 16.17,   # Published Vals v2.3 Cost/Test ($16.17)
+        "aa_target_score": 54.0,     # Published AA v5.1 (High, matches Vals Index High)
+        "aa_target_cost": 1.42,      # Published AA v5.1 Cost/Task ($1.42 High)
+        "vals_target_score": 68.28,  # #8 on Vals v2.3 (High effort on Vals Index)
+        "vals_target_cost": 6.10,    # Published Vals v2.3 Cost/Test ($6.098)
         "scores": {
-            "aa_briefcase": 62.5,
-            "automation_bench": 69.3,       # Published AA v5.1 AutomationBench-AA 1.5 (69.3%)
-            "gdp_pdf": 44.6,                # Published AA v5.1 GDP.pdf v1.1 All-pass (44.6%)
-            "frontier_code": 42.6,          # Published FrontierCode-AA 2.0 (42.6%)
-            "terminal_bench": 65.0,         # Published Terminal-Bench 4.1 (65%)
-            "aa_omniscience": 52.0,
-            "hle_diamond": 53.0,            # Published HLE-Diamond (53%)
-            "terminal_bench_science": 53.0, # Published TB-Science 0.1 (53%)
-            "frontier_physics": 23.4,       # Published AA v5.1 FrontierPhysics (23.4%)
-            "vibe_code": 90.2,
-            "code_migration": 78.5,
-            "finance_agent": 69.2,
-            "emb_excel": 75.8,
-            "legal_research": 51.8,
-            "hlab_legal": 19.8,
-            "tax_agent": 45.2
-        }
-    },
-    {
-        "id": "gemini_helium_xhigh",
-        "name": "Gemini Helium (XHigh)",
-        "short_name": "Gemini Helium",
-        "family": "Gemini Helium",
-        "effort": "XHigh",
-        "is_max_effort": True,
-        "aa_only": False,
-        "provider": "Google DeepMind",
-        "tier": "Frontier High-Efficiency",
-        "open_weights": False,
-        "price_input_1m": 1.50,
-        "price_cached_1m": 0.075,
-        "price_output_1m": 7.50,
-        "aa_target_score": 55.0,     # Published AA v5.1 (XHigh)
-        "aa_target_cost": 3.80,      # Published AA v5.1 Cost/Task ($3.80 XHigh)
-        "vals_target_score": 63.55,  # #10 on Vals v2.3 (Pareto Frontier!)
-        "vals_target_cost": 1.662,   # Published Vals v2.3 Cost/Test ($1.662)
-        "scores": {
-            "aa_briefcase": 70.0,           # AA-Briefcase v1.1 (calibrated to AA v5.1 target)
-            "automation_bench": 85.2,       # Published AA v5.1 AutomationBench-AA 1.5 (#3, 85.2%)
-            "gdp_pdf": 37.4,                # Published AA v5.1 GDP.pdf v1.1 All-pass (37.4%)
-            "frontier_code": 40.0,          # Published FrontierCode-AA 2.0 (40%)
-            "terminal_bench": 46.97,        # Published Vals v2.3 Terminal-Bench 4.1 (46.97%; AA TB 4.1: 62%)
-            "aa_omniscience": 62.0,         # AA-Omniscience v1.1 (58% acc, 77-82% NH; calibrated to AA v5.1)
-            "hle_diamond": 65.0,            # Published HLE-Diamond (65%)
-            "terminal_bench_science": 59.0, # Published TB-Science 0.1 (59%)
-            "frontier_physics": 20.1,       # Published AA v5.1 FrontierPhysics (20.1%)
-            "vibe_code": 74.88,             # Published Vals v2.3 Vibe Code Bench v1.1.1 (74.88%)
-            "code_migration": 63.20,        # Published Vals v2.3 Code Migration v1.1 Subset (63.2%)
-            "finance_agent": 65.24,         # Published Vals v2.3 Finance Agent v2.1 (65.24%)
-            "emb_excel": 73.87,             # Published Vals v2.3 EMB v1.1 (73.87%)
-            "legal_research": 62.02,        # Published Vals v2.3 Legal Research Bench v2 (62.02%)
-            "hlab_legal": 18.33,            # Published Vals v2.3 HLAB-Vals-1.1 (18.33%)
-            "tax_agent": 44.47              # Published Vals v2.3 Tax Agent Bench (44.47%)
+            "aa_briefcase": 58.0,           # AA-Briefcase v1.1 (1604 Elo; calibrated to AA v5.1 High)
+            "automation_bench": 79.0,       # Published AA v5.1 AutomationBench-AA 1.5 (79.0% High)
+            "gdp_pdf": 38.8,                # Published AA v5.1 GDP.pdf v1.1 All-pass (38.8% High)
+            "frontier_code": 52.4,          # Published FrontierCode-AA 2.0 (52.4% High)
+            "terminal_bench": 62.63,        # Published Vals v2.3 Terminal-Bench 4.1 (62.63%; AA TB 4.1 High: 57.1%)
+            "aa_omniscience": 59.0,         # Published AA-Omniscience v1.1 (59 High; calibrated to AA v5.1 High)
+            "hle_diamond": 60.5,            # Published HLE-Diamond (60.5% High)
+            "terminal_bench_science": 55.2, # Published TB-Science 0.1 (55.2% High)
+            "frontier_physics": 20.7,       # Published AA v5.1 FrontierPhysics (20.7% High)
+            "vibe_code": 83.29,             # Published Vals v2.3 Vibe Code Bench v1.1.1 (83.29%)
+            "code_migration": 84.43,        # Calibrated Vals v2.3 Code Migration v1.1 Subset
+            "finance_agent": 65.01,         # Published Vals v2.3 Finance Agent v2.1 (65.01%)
+            "emb_excel": 76.00,             # Published Vals v2.3 EMB v1.1 (76.00%)
+            "legal_research": 51.92,        # Published Vals v2.3 Legal Research Bench v2 (51.92%)
+            "hlab_legal": 6.67,             # Published Vals v2.3 HLAB-Vals-1.1 (6.67%)
+            "tax_agent": 30.99              # Published Vals v2.3 Tax Agent Bench (30.99%)
         }
     },
     {
@@ -557,26 +528,27 @@ RAW_MODELS = [
         "family": "GPT-6.2 Sol",
         "effort": "Max",
         "is_max_effort": True,
+        "is_vals_matched": True,
         "aa_only": False,
         "provider": "OpenAI",
         "tier": "Frontier Pareto Leader",
         "open_weights": False,
         "price_input_1m": 2.00,
-        "price_cached_1m": 0.20,
+        "price_cached_1m": 0.10,
         "price_output_1m": 10.00,
-        "aa_target_score": 54.0,     # Published AA v5.1 (Pareto Frontier!)
+        "aa_target_score": 54.0,     # Published AA v5.1 (Max, matches Vals Index Max)
         "aa_target_cost": 1.14,      # Published AA v5.1 Cost/Task ($1.14 Max)
-        "vals_target_score": 65.00,  # #9 on Vals v2.3 (Pareto Frontier!)
-        "vals_target_cost": 3.17,    # Published Vals v2.3 Cost/Test ($3.17)
+        "vals_target_score": 65.00,  # #11 on Vals v2.3 (Max effort on Vals Index)
+        "vals_target_cost": 3.17,    # Published Vals v2.3 Cost/Test ($3.172)
         "scores": {
             "aa_briefcase": 62.0,
             "automation_bench": 68.9,       # Published AA v5.1 AutomationBench-AA 1.5 (68.9%)
-            "gdp_pdf": 45.0,                # Published AA v5.1 GDP.pdf v1.1 All-pass (45.0%)
+            "gdp_pdf": 44.8,                # Published AA v5.1 GDP.pdf v1.1 All-pass (44.8%)
             "frontier_code": 44.4,          # Published FrontierCode-AA 2.0 (44.4%)
-            "terminal_bench": 60.0,         # Published Terminal-Bench 4.1 (60%)
-            "aa_omniscience": 56.0,
-            "hle_diamond": 64.0,            # Published HLE-Diamond (64%)
-            "terminal_bench_science": 68.0, # Published TB-Science 0.1 (68%)
+            "terminal_bench": 60.1,         # Published Terminal-Bench 4.1 (60.1%)
+            "aa_omniscience": 40.0,         # Published AA-Omniscience v1.1 (40; calibrated to AA v5.1 target)
+            "hle_diamond": 64.0,            # Published HLE-Diamond (64.0%)
+            "terminal_bench_science": 67.6, # Published TB-Science 0.1 (67.6%)
             "frontier_physics": 21.8,       # Published AA v5.1 FrontierPhysics (21.8%)
             "vibe_code": 86.2,
             "code_migration": 72.0,
@@ -588,12 +560,51 @@ RAW_MODELS = [
         }
     },
     {
+        "id": "gemini_helium_high",
+        "name": "Gemini Helium (High)",
+        "short_name": "Gemini Helium",
+        "family": "Gemini Helium",
+        "effort": "High",
+        "is_max_effort": False,
+        "is_vals_matched": True,
+        "aa_only": False,
+        "provider": "Google DeepMind",
+        "tier": "Efficiency Pareto Leader",
+        "open_weights": False,
+        "price_input_1m": 1.50,
+        "price_cached_1m": 0.075,
+        "price_output_1m": 7.50,
+        "aa_target_score": 50.0,     # Published AA v5.1 (High, matches Vals Index default High)
+        "aa_target_cost": 2.28,      # Published AA v5.1 Cost/Task ($2.28 High)
+        "vals_target_score": 63.55,  # #12 on Vals v2.3 (High effort on Vals Index)
+        "vals_target_cost": 1.662,   # Published Vals v2.3 Cost/Test ($1.662)
+        "scores": {
+            "aa_briefcase": 62.0,           # AA-Briefcase v1.1 (1653 Elo; calibrated to AA v5.1 High)
+            "automation_bench": 80.5,       # Published AA v5.1 AutomationBench-AA 1.5 (80.5% High)
+            "gdp_pdf": 36.4,                # Published AA v5.1 GDP.pdf v1.1 All-pass (36.4% High)
+            "frontier_code": 37.1,          # Published FrontierCode-AA 2.0 (37.1% High)
+            "terminal_bench": 46.97,        # Published Vals v2.3 Terminal-Bench 4.1 (46.97%; AA TB 4.1 High: 58.1%)
+            "aa_omniscience": 47.0,         # Published AA-Omniscience v1.1 (47 High; calibrated to AA v5.1 High)
+            "hle_diamond": 57.1,            # Published HLE-Diamond (57.1% High)
+            "terminal_bench_science": 50.0, # Published TB-Science 0.1 (50.0% High)
+            "frontier_physics": 11.3,       # Published AA v5.1 FrontierPhysics (11.3% High)
+            "vibe_code": 74.88,             # Published Vals v2.3 Vibe Code Bench v1.1.1 (74.88%)
+            "code_migration": 63.20,        # Published Vals v2.3 Code Migration v1.1 Subset (63.2%)
+            "finance_agent": 65.24,         # Published Vals v2.3 Finance Agent v2.1 (65.24%)
+            "emb_excel": 73.87,             # Published Vals v2.3 EMB v1.1 (73.87%)
+            "legal_research": 62.02,        # Published Vals v2.3 Legal Research Bench v2 (62.02%)
+            "hlab_legal": 18.33,            # Published Vals v2.3 HLAB-Vals-1.1 (18.33%)
+            "tax_agent": 44.47              # Published Vals v2.3 Tax Agent Bench (44.47%)
+        }
+    },
+    {
         "id": "muse_wonder_full",
         "name": "Muse Wonder Full (Max)",
         "short_name": "Muse Wonder Full",
         "family": "Muse Wonder Full",
         "effort": "Max",
         "is_max_effort": True,
+        "is_vals_matched": True,
         "aa_only": False,
         "provider": "Meta",
         "tier": "Frontier Agentic",
@@ -601,9 +612,9 @@ RAW_MODELS = [
         "price_input_1m": 4.00,
         "price_cached_1m": 0.20,
         "price_output_1m": 20.00,
-        "aa_target_score": 46.0,     # Published AA v5.1 (Max)
+        "aa_target_score": 46.0,     # Published AA v5.1 (Max, matches Vals Index Max)
         "aa_target_cost": 7.83,      # Estimated AA v5.1 Cost/Task ($7.83)
-        "vals_target_score": 64.67,  # Published Vals v2.2 Wonder Full (64.67%)
+        "vals_target_score": 64.67,  # Published Vals v2.2 Wonder Full (Max effort, 64.67%)
         "vals_target_cost": 6.81,    # Published Vals v2.2 Cost/Test ($6.81)
         "scores": {
             "aa_briefcase": 61.5,
@@ -631,26 +642,27 @@ RAW_MODELS = [
         "family": "GPT-6.1 Terra",
         "effort": "Max",
         "is_max_effort": True,
+        "is_vals_matched": True,
         "aa_only": False,
         "provider": "OpenAI",
         "tier": "Efficiency Pareto Leader",
         "open_weights": False,
         "price_input_1m": 1.00,
-        "price_cached_1m": 0.10,
+        "price_cached_1m": 0.05,
         "price_output_1m": 5.00,
-        "aa_target_score": 47.0,     # Published AA v5.1 (Max)
+        "aa_target_score": 47.0,     # Published AA v5.1 (Max, matches Vals Index Max)
         "aa_target_cost": 1.08,      # Published AA v5.1 Cost/Task ($1.08 Max)
-        "vals_target_score": 59.84,  # Published Vals v2.3 (#17)
-        "vals_target_cost": 2.93,    # Published Vals v2.3 Cost/Test ($2.93)
+        "vals_target_score": 59.84,  # Published Vals v2.3 (#19, Max effort)
+        "vals_target_cost": 2.93,    # Published Vals v2.3 Cost/Test ($2.934)
         "scores": {
             "aa_briefcase": 54.4,
             "automation_bench": 64.0,       # Published AA v5.1 AutomationBench-AA 1.5 (64.0%)
             "gdp_pdf": 42.6,                # Published AA v5.1 GDP.pdf v1.1 All-pass (42.6%)
-            "frontier_code": 38.0,          # Published FrontierCode-AA 2.0 (38%)
-            "terminal_bench": 56.0,         # Published Terminal-Bench 4.1 (56%)
-            "aa_omniscience": 48.5,
-            "hle_diamond": 47.0,            # Published HLE-Diamond (47%)
-            "terminal_bench_science": 58.0, # Published TB-Science 0.1 (58%)
+            "frontier_code": 42.1,          # Published FrontierCode-AA 2.0 (42.1%)
+            "terminal_bench": 56.6,         # Published Terminal-Bench 4.1 (56.6%)
+            "aa_omniscience": 30.0,         # Published AA-Omniscience v1.1 (30; calibrated to AA v5.1)
+            "hle_diamond": 47.3,            # Published HLE-Diamond (47.3%)
+            "terminal_bench_science": 57.6, # Published TB-Science 0.1 (57.6%)
             "frontier_physics": 15.1,       # Published AA v5.1 FrontierPhysics (15.1%)
             "vibe_code": 84.00,
             "code_migration": 63.5,
@@ -668,6 +680,7 @@ RAW_MODELS = [
         "family": "Muse Ember 1.1",
         "effort": "Max",
         "is_max_effort": True,
+        "is_vals_matched": True,
         "aa_only": False,
         "provider": "Meta",
         "tier": "Efficiency Pareto Leader",
@@ -675,10 +688,10 @@ RAW_MODELS = [
         "price_input_1m": 0.07,
         "price_cached_1m": 0.002,
         "price_output_1m": 0.35,
-        "aa_target_score": 37.0,     # Published AA v5.1 (Pareto Frontier!)
+        "aa_target_score": 37.0,     # Published AA v5.1 (Max, matches Vals Index Max — Floor Model)
         "aa_target_cost": 0.0882,    # Published AA v5.1 Cost/Task ($0.0882 Max)
-        "vals_target_score": 61.72,  # #14 on Vals v2.3 (Pareto Frontier! Lowest Cost/Test)
-        "vals_target_cost": 0.142,   # Published Vals v2.3 Cost/Test ($0.142)
+        "vals_target_score": 61.72,  # #16 on Vals v2.3 (Pareto Frontier! Lowest Cost/Test)
+        "vals_target_cost": 0.142,   # Published Vals v2.3 Cost/Test ($0.141/$0.142)
         "scores": {
             "aa_briefcase": 56.0,           # AA-Briefcase v1.1
             "automation_bench": 61.4,       # Published AA v5.1 AutomationBench-AA 1.5 (61.4%)
@@ -705,6 +718,7 @@ RAW_MODELS = [
         "family": "DeepSeek V4.1 Flash 1214",
         "effort": "Max",
         "is_max_effort": True,
+        "is_vals_matched": True,
         "aa_only": False,
         "provider": "DeepSeek",
         "tier": "Open-Weights Pareto Leader",
@@ -712,9 +726,9 @@ RAW_MODELS = [
         "price_input_1m": 0.30,
         "price_cached_1m": 0.006,
         "price_output_1m": 1.20,
-        "aa_target_score": 38.0,     # Published AA v5.1 (Max)
+        "aa_target_score": 38.0,     # Published AA v5.1 (Max, matches Vals Index Max)
         "aa_target_cost": 0.97,      # Published AA v5.1 Cost/Task ($0.97 Max)
-        "vals_target_score": 61.46,  # Published Vals v2.3 (#15)
+        "vals_target_score": 61.46,  # Published Vals v2.3 (#17, Max effort)
         "vals_target_cost": 0.872,   # Published Vals v2.3 Cost/Test ($0.872)
         "scores": {
             "aa_briefcase": 58.0,           # AA-Briefcase v1.1 (1,634 Elo; calibrated to AA v5.1 target)
@@ -737,89 +751,273 @@ RAW_MODELS = [
     }
 ]
 
-# Verified lower-than-max reasoning effort variants from Artificial Analysis Intelligence Index v5.1.
+# Verified additional reasoning effort variants from Artificial Analysis Intelligence Index v5.1
+# (both higher efforts such as Max/XHigh for models evaluated at High on Vals, and lower efforts).
 # Displayed automatically whenever viewing AA-only presets/weights (0% weight on all Vals-only benchmarks).
 # FLOOR POLICY: Muse Ember 1.1 (currently 37.0% on AA v5.1, $0.0882/task) is our quality/cost floor.
-# Do NOT gather or include any lower reasoning effort configuration that scores below Muse Ember 1.1
+# Do NOT gather or include any alternate reasoning effort configuration that scores below Muse Ember 1.1
 # on the Artificial Analysis Intelligence Index.
-# Format: (parent_id, slug_suffix, effort_label, aa_score, aa_cost, known_sub_overrides)
+# Format: (parent_id, slug_suffix, effort_label, is_max_effort, aa_score, aa_cost, known_sub_overrides)
 LOWER_EFFORT_FLOOR_MODEL_ID = "muse_ember_1_1_max"
 
-AA_LOWER_EFFORT_SPECS = [
-    # Claude Fable 5.2 (Max already in RAW_MODELS)
-    ("claude_fable_5_2_max", "xhigh", "XHigh", 59.0, 18.26, {}),
-    ("claude_fable_5_2_max", "high", "High", 58.0, 11.00, {"frontier_code": 49.1}),
-    ("claude_fable_5_2_max", "medium", "Medium", 54.0, 4.61, {}),
-    ("claude_fable_5_2_max", "low", "Low", 51.0, 3.74, {}),
-
-    # GPT-6.3 Astra (Max already in RAW_MODELS; live sub-scores captured from AA v5.1 charts)
-    ("gpt_6_3_astra_max", "xhigh", "XHigh", 59.0, 3.37, {
-        "frontier_physics": 29.1,
-        "terminal_bench_science": 79.0,
-        "frontier_code": 45.0,
-        "terminal_bench": 64.0,
-        "hle_diamond": 69.0,
-        "gdp_pdf": 48.0,
-    }),
-    ("gpt_6_3_astra_max", "high", "High", 58.0, 2.39, {
-        "frontier_physics": 25.0,
-        "terminal_bench_science": 78.0,
-        "frontier_code": 45.0,
-        "terminal_bench": 64.0,
-        "hle_diamond": 66.0,
-        "gdp_pdf": 47.0,
-    }),
-    ("gpt_6_3_astra_max", "medium", "Medium", 54.0, 1.20, {
-        "frontier_physics": 16.0,
-        "terminal_bench_science": 73.0,
-        "frontier_code": 45.0,
-        "terminal_bench": 61.0,
-        "hle_diamond": 56.0,
-        "gdp_pdf": 45.0,
-    }),
-    ("gpt_6_3_astra_max", "low", "Low", 39.0, 0.41, {
-        "frontier_physics": 9.0,
-        "terminal_bench_science": 42.0,
-        "frontier_code": 23.0,
-        "terminal_bench": 48.0,
-        "hle_diamond": 46.0,
+AA_ALT_EFFORT_SPECS = [
+    # Claude Opus 5.6 (High already in RAW_MODELS to match Vals; all 4 other AA efforts included)
+    ("claude_opus_5_6_high", "max", "Max", True, 65.0, 11.56, {
+        "automation_bench": 91.8,
         "gdp_pdf": 42.0,
+        "frontier_code": 50.9,
+        "terminal_bench": 73.2,
+        "hle_diamond": 75.9,
+        "terminal_bench_science": 77.6,
+        "frontier_physics": 34.4,
+    }),
+    ("claude_opus_5_6_high", "xhigh", "XHigh", False, 62.0, 3.48, {
+        "automation_bench": 85.7,
+        "gdp_pdf": 41.8,
+        "frontier_code": 53.2,
+        "terminal_bench": 68.7,
+        "hle_diamond": 74.8,
+        "terminal_bench_science": 72.9,
+        "frontier_physics": 25.3,
+    }),
+    ("claude_opus_5_6_high", "medium", "Medium", False, 59.0, 1.62, {
+        "automation_bench": 82.1,
+        "gdp_pdf": 41.0,
+        "frontier_code": 52.9,
+        "terminal_bench": 66.2,
+        "hle_diamond": 70.9,
+        "terminal_bench_science": 62.4,
+        "frontier_physics": 25.0,
+    }),
+    ("claude_opus_5_6_high", "low", "Low", False, 59.0, 1.44, {
+        "automation_bench": 79.4,
+        "gdp_pdf": 42.0,
+        "frontier_code": 54.3,
+        "terminal_bench": 64.6,
+        "hle_diamond": 68.6,
+        "terminal_bench_science": 65.7,
+        "frontier_physics": 23.3,
+    }),
+
+    # Claude Sonnet 5.6 (High already in RAW_MODELS to match Vals; all 4 other AA efforts included)
+    ("claude_sonnet_5_6_high", "max", "Max", True, 59.0, 7.89, {
+        "automation_bench": 83.4,
+        "gdp_pdf": 39.2,
+        "frontier_code": 48.9,
+        "terminal_bench": 62.6,
+        "hle_diamond": 65.7,
+        "terminal_bench_science": 70.5,
+        "frontier_physics": 26.0,
+    }),
+    ("claude_sonnet_5_6_high", "xhigh", "XHigh", False, 57.0, 2.83, {
+        "automation_bench": 80.0,
+        "gdp_pdf": 40.2,
+        "frontier_code": 51.1,
+        "terminal_bench": 61.6,
+        "hle_diamond": 63.9,
+        "terminal_bench_science": 65.2,
+        "frontier_physics": 24.6,
+    }),
+    ("claude_sonnet_5_6_high", "medium", "Medium", False, 49.0, 0.74, {
+        "automation_bench": 74.1,
+        "gdp_pdf": 40.2,
+        "frontier_code": 48.2,
+        "terminal_bench": 52.0,
+        "hle_diamond": 53.8,
+        "terminal_bench_science": 43.3,
+        "frontier_physics": 17.2,
+    }),
+    ("claude_sonnet_5_6_high", "low", "Low", False, 46.0, 0.56, {
+        "automation_bench": 73.6,
+        "gdp_pdf": 39.6,
+        "frontier_code": 44.6,
+        "terminal_bench": 46.0,
+        "hle_diamond": 51.0,
+        "terminal_bench_science": 38.1,
+        "frontier_physics": 13.9,
+    }),
+
+    # Claude Fable 5.2 (High already in RAW_MODELS to match Vals; all 4 other AA efforts included)
+    ("claude_fable_5_2_high", "max", "Max", True, 62.0, 32.63, {
+        "automation_bench": 81.3,
+        "gdp_pdf": 43.6,
+        "frontier_code": 48.8,
+        "terminal_bench": 61.6,
+        "hle_diamond": 80.2,
+        "terminal_bench_science": 73.3,
+        "frontier_physics": 32.9,
+    }),
+    ("claude_fable_5_2_high", "xhigh", "XHigh", False, 59.0, 18.26, {
+        "automation_bench": 71.1,
+        "gdp_pdf": 42.8,
+        "frontier_code": 47.6,
+        "terminal_bench": 61.6,
+        "hle_diamond": 75.8,
+        "terminal_bench_science": 67.6,
+        "frontier_physics": 32.0,
+    }),
+    ("claude_fable_5_2_high", "medium", "Medium", False, 54.0, 4.61, {
+        "automation_bench": 63.4,
+        "gdp_pdf": 40.4,
+        "frontier_code": 41.3,
+        "terminal_bench": 54.5,
+        "hle_diamond": 66.3,
+        "terminal_bench_science": 60.5,
+        "frontier_physics": 28.1,
+    }),
+    ("claude_fable_5_2_high", "low", "Low", False, 51.0, 3.74, {
+        "automation_bench": 64.3,
+        "gdp_pdf": 39.8,
+        "frontier_code": 38.4,
+        "terminal_bench": 54.5,
+        "hle_diamond": 60.8,
+        "terminal_bench_science": 53.8,
+        "frontier_physics": 22.8,
+    }),
+
+    # GPT-6.3 Astra (Max already in RAW_MODELS; live sub-scores captured from AA v5.1)
+    ("gpt_6_3_astra_max", "xhigh", "XHigh", False, 59.0, 3.37, {
+        "automation_bench": 80.0,
+        "gdp_pdf": 47.0,
+        "frontier_code": 44.6,
+        "terminal_bench": 66.7,
+        "hle_diamond": 69.1,
+        "terminal_bench_science": 79.0,
+        "frontier_physics": 29.1,
+    }),
+    ("gpt_6_3_astra_max", "high", "High", False, 58.0, 2.39, {
+        "automation_bench": 77.7,
+        "gdp_pdf": 45.8,
+        "frontier_code": 45.0,
+        "terminal_bench": 64.1,
+        "hle_diamond": 66.0,
+        "terminal_bench_science": 78.1,
+        "frontier_physics": 27.7,
+    }),
+    ("gpt_6_3_astra_max", "medium", "Medium", False, 54.0, 1.20, {
+        "automation_bench": 71.3,
+        "gdp_pdf": 45.2,
+        "frontier_code": 44.8,
+        "terminal_bench": 60.6,
+        "hle_diamond": 56.2,
+        "terminal_bench_science": 73.3,
+        "frontier_physics": 25.0,
+    }),
+    ("gpt_6_3_astra_max", "low", "Low", False, 39.0, 0.41, {
+        "automation_bench": 61.0,
+        "gdp_pdf": 42.2,
+        "frontier_code": 23.3,
+        "terminal_bench": 48.5,
+        "hle_diamond": 45.9,
+        "terminal_bench_science": 41.9,
+        "frontier_physics": 9.3,
     }),
 
     # Gemini 4 Neon (XHigh already in RAW_MODELS)
-    ("gemini_4_neon_xhigh", "high", "High", 57.0, 4.39, {}),
-    ("gemini_4_neon_xhigh", "medium", "Medium", 51.0, 2.18, {}),
-    ("gemini_4_neon_xhigh", "low", "Low", 39.0, 1.02, {}),
+    ("gemini_4_neon_xhigh", "high", "High", False, 57.0, 4.39, {
+        "automation_bench": 87.3,
+        "gdp_pdf": 42.0,
+        "frontier_code": 43.3,
+        "terminal_bench": 63.6,
+        "hle_diamond": 68.4,
+        "terminal_bench_science": 65.7,
+        "frontier_physics": 20.8,
+    }),
+    ("gemini_4_neon_xhigh", "medium", "Medium", False, 51.0, 2.18, {
+        "automation_bench": 78.4,
+        "gdp_pdf": 43.2,
+        "frontier_code": 36.9,
+        "terminal_bench": 55.1,
+        "hle_diamond": 63.6,
+        "terminal_bench_science": 54.8,
+        "frontier_physics": 12.0,
+    }),
+    ("gemini_4_neon_xhigh", "low", "Low", False, 39.0, 1.02, {
+        "automation_bench": 70.4,
+        "gdp_pdf": 43.6,
+        "frontier_code": 26.9,
+        "terminal_bench": 32.8,
+        "hle_diamond": 54.2,
+        "terminal_bench_science": 27.1,
+        "frontier_physics": 5.8,
+    }),
 
     # Gemini 4 Carbon (High already in RAW_MODELS)
-    ("gemini_4_carbon_high", "medium", "Medium", 53.0, 7.53, {}),
-    ("gemini_4_carbon_high", "low", "Low", 50.0, 8.01, {}),
+    ("gemini_4_carbon_high", "medium", "Medium", False, 53.0, 7.53, {}),
+    ("gemini_4_carbon_high", "low", "Low", False, 50.0, 8.01, {}),
 
-    # Claude Opus 5.5 (Max already in RAW_MODELS; Low 32% omitted as below Muse Ember 1.1 floor)
-    ("claude_opus_5_5_max", "xhigh", "XHigh", 54.0, 7.40, {}),
-    ("claude_opus_5_5_max", "high", "High", 48.0, 4.17, {}),
-    ("claude_opus_5_5_max", "medium", "Medium", 45.0, 2.91, {}),
-
-    # Claude Sonnet 5.5 (Max already in RAW_MODELS; Medium 28% & Low 23% omitted as below floor)
-    ("claude_sonnet_5_5_max", "xhigh", "XHigh", 46.0, 4.96, {}),
-    ("claude_sonnet_5_5_max", "high", "High", 38.0, 1.98, {}),
-
-    # Gemini Helium (XHigh already in RAW_MODELS; Low 25% & Minimal 21% omitted as below floor)
-    ("gemini_helium_xhigh", "high", "High", 50.0, 2.28, {}),
-    ("gemini_helium_xhigh", "medium", "Medium", 40.0, 0.91, {}),
+    # Gemini Helium (High already in RAW_MODELS to match Vals; XHigh & Medium included; Low 25% & Minimal 21% omitted as below floor)
+    ("gemini_helium_high", "xhigh", "XHigh", True, 55.0, 3.80, {
+        "automation_bench": 85.2,
+        "gdp_pdf": 37.4,
+        "frontier_code": 40.2,
+        "terminal_bench": 61.6,
+        "hle_diamond": 64.7,
+        "terminal_bench_science": 59.0,
+        "frontier_physics": 20.1,
+    }),
+    ("gemini_helium_high", "medium", "Medium", False, 40.0, 0.91, {
+        "automation_bench": 69.8,
+        "gdp_pdf": 42.0,
+        "frontier_code": 23.8,
+        "terminal_bench": 39.4,
+        "hle_diamond": 45.0,
+        "terminal_bench_science": 31.4,
+        "frontier_physics": 6.7,
+    }),
 
     # GPT-6.2 Sol (Max already in RAW_MODELS; Low 36% omitted as below floor)
-    ("gpt_6_2_sol_max", "xhigh", "XHigh", 52.0, 0.73, {}),
-    ("gpt_6_2_sol_max", "high", "High", 51.0, 0.65, {}),
-    ("gpt_6_2_sol_max", "medium", "Medium", 48.0, 0.47, {}),
+    ("gpt_6_2_sol_max", "xhigh", "XHigh", False, 52.0, 0.73, {
+        "automation_bench": 68.6,
+        "gdp_pdf": 45.2,
+        "frontier_code": 42.8,
+        "terminal_bench": 55.1,
+        "hle_diamond": 61.8,
+        "terminal_bench_science": 66.7,
+        "frontier_physics": 16.7,
+    }),
+    ("gpt_6_2_sol_max", "high", "High", False, 51.0, 0.65, {
+        "automation_bench": 67.4,
+        "gdp_pdf": 42.8,
+        "frontier_code": 40.2,
+        "terminal_bench": 58.1,
+        "hle_diamond": 58.3,
+        "terminal_bench_science": 67.6,
+        "frontier_physics": 17.9,
+    }),
+    ("gpt_6_2_sol_max", "medium", "Medium", False, 48.0, 0.47, {
+        "automation_bench": 64.7,
+        "gdp_pdf": 41.2,
+        "frontier_code": 41.4,
+        "terminal_bench": 53.5,
+        "hle_diamond": 50.7,
+        "terminal_bench_science": 60.5,
+        "frontier_physics": 15.5,
+    }),
 
     # GPT-6.1 Terra (Max already in RAW_MODELS; Medium 34%, Non-reasoning 28%, Low 25% omitted as below floor)
-    ("gpt_6_1_terra_max", "xhigh", "XHigh", 41.0, 0.46, {}),
-    ("gpt_6_1_terra_max", "high", "High", 38.0, 0.31, {}),
+    ("gpt_6_1_terra_max", "xhigh", "XHigh", False, 41.0, 0.46, {
+        "automation_bench": 62.5,
+        "gdp_pdf": 41.0,
+        "frontier_code": 36.9,
+        "terminal_bench": 46.5,
+        "hle_diamond": 42.3,
+        "terminal_bench_science": 41.9,
+        "frontier_physics": 10.2,
+    }),
+    ("gpt_6_1_terra_max", "high", "High", False, 38.0, 0.31, {
+        "automation_bench": 60.3,
+        "gdp_pdf": 42.0,
+        "frontier_code": 37.5,
+        "terminal_bench": 42.9,
+        "hle_diamond": 35.4,
+        "terminal_bench_science": 33.3,
+        "frontier_physics": 7.6,
+    }),
 ]
 
-# Reasoning-effort sensitivity exponents used when deriving lower-effort sub-benchmark
-# profiles from the calibrated parent Max model (before exact AA v5.1 composite calibration).
+# Reasoning-effort sensitivity exponents used when deriving alternate-effort sub-benchmark
+# profiles from the calibrated parent Vals-matched model (before exact AA v5.1 composite calibration).
 EFFORT_SENSITIVITY = {
     "aa_briefcase": 0.85,
     "automation_bench": 0.85,
@@ -838,7 +1036,7 @@ vals_ids = [b["id"] for b in SUB_BENCHMARKS if b["vals_weight"] > 0]
 aa_only_ids = [b["id"] for b in SUB_BENCHMARKS if b["aa_weight"] > 0 and b["vals_weight"] == 0]
 vals_only_ids = [b["id"] for b in SUB_BENCHMARKS if b["vals_weight"] > 0 and b["aa_weight"] == 0]
 
-# 1. Calibrate the 12 primary Max/High models (both AA v5.1 and Vals v2.3)
+# 1. Calibrate the 12 primary Vals-matched models (both AA v5.1 and Vals v2.3 at the same reasoning effort)
 for m in RAW_MODELS:
     # Calibrate AA scores (locking all 7 published AA v5.1 percentage benchmarks verbatim)
     flexible_aa = ["aa_briefcase", "aa_omniscience"]
@@ -894,16 +1092,16 @@ for m in RAW_MODELS:
 
     m["costs"] = costs
 
-# 2. Build and calibrate the lower-effort AA-only model configurations (>= Muse Ember 1.1 floor)
+# 2. Build and calibrate all additional AA-only reasoning effort configurations (>= Muse Ember 1.1 floor)
 parent_by_id = {m["id"]: m for m in RAW_MODELS}
 lower_effort_floor_score = parent_by_id[LOWER_EFFORT_FLOOR_MODEL_ID]["aa_target_score"]
 ALL_MODELS = list(RAW_MODELS)
 raw_all_aa_cost_sum = sum((sub_map[bid]["aa_weight"] / 100.0) * sub_map[bid]["cost_intensity"] for bid in aa_ids)
 
-for parent_id, slug_suffix, effort_label, aa_score, aa_cost, overrides in AA_LOWER_EFFORT_SPECS:
+for parent_id, slug_suffix, effort_label, is_max, aa_score, aa_cost, overrides in AA_ALT_EFFORT_SPECS:
     if aa_score < lower_effort_floor_score:
         raise ValueError(
-            f"Lower-effort variant {parent_id} ({effort_label}) scores {aa_score}%, below floor "
+            f"AA-only variant {parent_id} ({effort_label}) scores {aa_score}%, below floor "
             f"{LOWER_EFFORT_FLOOR_MODEL_ID} ({lower_effort_floor_score}%)."
         )
     parent = parent_by_id[parent_id]
@@ -956,7 +1154,8 @@ for parent_id, slug_suffix, effort_label, aa_score, aa_cost, overrides in AA_LOW
         "short_name": f"{parent['family']} ({effort_label})",
         "family": parent["family"],
         "effort": effort_label,
-        "is_max_effort": False,
+        "is_max_effort": is_max,
+        "is_vals_matched": False,
         "aa_only": True,
         "provider": parent["provider"],
         "tier": f"{effort_label} Effort (AA-Only)",
@@ -978,10 +1177,10 @@ with open(out_dir / "benchmark_data.json", "w", encoding="utf-8") as f:
     json.dump({
         "metadata": {
             "title": "Harmonized AI Intelligence & Economic Index (AA v5.1 + Vals v2.3)",
-            "updated": "2026-12-18",
-            "reasoning_mode": "Max / High Reasoning (Blended & Vals) + All AA v5.1 Reasoning Efforts (AA-Only Views)",
+            "updated": "2026-12-22",
+            "reasoning_mode": "Vals-Matched Reasoning (Blended & Vals: 6 Max, 1 XHigh, 5 High) + All AA v5.1 Reasoning Efforts (AA-Only Views)",
             "primary_models_count": len(RAW_MODELS),
-            "lower_effort_variants_count": len(ALL_MODELS) - len(RAW_MODELS),
+            "additional_effort_variants_count": len(ALL_MODELS) - len(RAW_MODELS),
             "sources": [
                 "Artificial Analysis Intelligence Index v5.1 (https://artificialanalysis.ai/)",
                 "Vals AI Index v2.3 (https://www.vals.ai/benchmarks/vals_index)"
@@ -992,5 +1191,5 @@ with open(out_dir / "benchmark_data.json", "w", encoding="utf-8") as f:
     }, f, indent=2)
 print(
     f"Saved data/benchmark_data.json with {len(ALL_MODELS)} total configs "
-    f"({len(RAW_MODELS)} Max-effort AA+Vals models + {len(ALL_MODELS) - len(RAW_MODELS)} lower-effort AA-only variants)."
+    f"({len(RAW_MODELS)} Vals-matched AA+Vals models + {len(ALL_MODELS) - len(RAW_MODELS)} additional AA-only effort variants)."
 )
