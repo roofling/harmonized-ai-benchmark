@@ -1,15 +1,14 @@
 ---
 name: harmonized-benchmark-workspace
-description: Repository layout, pinned Google Drive resources, and build/test/publish commands for the Harmonized AI Benchmark project.
+description: Repository layout and build, test, and Git publish commands for the Harmonized AI Benchmark project.
 ---
 # Harmonized AI Benchmark Project Workspace
 
 ## Environment & Resources
 
 - **GitHub repository**: `roofling/harmonized-ai-benchmark` (cloned automatically into `/home/antigravity/roofling/harmonized-ai-benchmark` as the default working directory)
-- **Google Drive folder**: `Harmonized AI Benchmark/` (Folder ID: `1mZE_AkKJkz5xSEdnDwS8PO-PPaEg0JiD`)
-- **Canonical Drive deliverable**: `Harmonized AI Benchmark.html` (File ID: `1FAgP03l_AGIv_l4ibJJqE1dpV54QE13M`)
-- **Runtime**: Python 3 standard library only (`python3`), plus the connected `gdrive` and `gh` CLIs.
+- **Canonical HTML deliverable**: `index.html` in the repository root
+- **Runtime**: Python 3 standard library only (`python3`), plus `git` and `gh` CLI.
 
 ## Repository Layout
 
@@ -36,8 +35,10 @@ python3 scripts/test_pareto_frontiers.py
 # Print a specific preset leaderboard
 python3 scripts/calculate_benchmark.py --preset harmonized_no_science
 
-# Update the canonical HTML file in Google Drive in-place (preserves ID & link)
-gdrive mutate update 1FAgP03l_AGIv_l4ibJJqE1dpV54QE13M index.html --mime-type "text/html"
+# Commit and push updates to GitHub
+git add scripts/ data/ index.html UPDATING.md
+git commit -m "Update Harmonized AI Benchmark"
+git push
 ```
 
 For updating model scores and costs from Artificial Analysis and Vals Index, also consult the `update-harmonized-benchmark` skill and `UPDATING.md`.
