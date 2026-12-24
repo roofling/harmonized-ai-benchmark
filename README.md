@@ -2,15 +2,15 @@
 
 **[Open the Live Interactive Explorer →](https://roofling.github.io/harmonized-ai-benchmark/)**
 
-Interactive Pareto Frontier & Custom Weight Explorer combining the **Artificial Analysis Intelligence Index (v5.1)** and the **Vals AI Index (v2.3)** into a unified quality-and-cost benchmark. Published automatically via GitHub Pages from [`index.html`](index.html) on every push to `main`.
+Interactive Pareto Frontier & Custom Weight Explorer combining the **Artificial Analysis Intelligence Index (v5.1.1)** and the **Vals AI Index (v2.3)** into a unified quality-and-cost benchmark. Published automatically via GitHub Pages from [`index.html`](index.html) on every push to `main`.
 
 ## Overview
 
-- **16 Sub-Benchmarks**: 9 from Artificial Analysis v5.1 and 8 from Vals Index v2.3 (sharing `Terminal-Bench 4.1`), spanning *Knowledge Work*, *Coding*, *Finance, Legal & Tax*, *General & Reasoning*, and *Science*.
-- **40 Model Configurations**:
-  - **12 primary frontier models** strictly matched to each model's exact Vals Index reasoning effort (6 Max, 1 XHigh, 5 High) across both AA v5.1 and Vals v2.3.
-  - **28 additional AA-only effort variants** (both higher and lower efforts, floored at `Muse Ember 1.1`) automatically included on AA-only presets and excluded on blended/Vals views.
-- **Exact Calibration**: Selecting the `Official AA v5.1` or `Official Vals v2.3` presets reproduces published composite scores, per-task costs, and Pareto frontiers.
+- **16 Sub-Benchmarks**: 9 from Artificial Analysis v5.1.1 and 8 from Vals Index v2.3 (sharing `Terminal-Bench 4.1`), spanning *Knowledge Work*, *Coding*, *Finance, Legal & Tax*, *General & Reasoning*, and *Science*.
+- **42 Model Configurations**:
+  - **12 primary frontier models** strictly matched to each model's exact Vals Index reasoning effort (6 Max, 1 XHigh, 5 High) across both AA v5.1.1 and Vals v2.3.
+  - **30 additional AA-only effort variants** (both higher and lower efforts, floored at `Muse Ember 1.1`) automatically included on AA-only presets and excluded on blended/Vals views.
+- **Exact Calibration**: Selecting the `Official AA v5.1.1` or `Official Vals v2.3` presets reproduces published composite scores, per-task costs, and Pareto frontiers.
 - **Zero External Dependencies**: Uses Python 3 standard library only and a single standalone [`index.html`](index.html) web dashboard.
 
 ## Repository Structure

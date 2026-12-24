@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Harmonized AI Benchmark &amp; Pareto Frontier Explorer (AA v5.1 + Vals v2.3)</title>
+  <title>Harmonized AI Benchmark &amp; Pareto Frontier Explorer (AA v5.1.1 + Vals v2.3)</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -49,17 +49,17 @@
               Harmonized Benchmark Suite
             </span>
             <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">
-              AA Intelligence Index v5.1 + Vals Index v2.3
+              AA Intelligence Index v5.1.1 + Vals Index v2.3
             </span>
             <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">
-              16 Sub-Benchmarks &bull; 12 Models (40 AA Effort Configs)
+              16 Sub-Benchmarks &bull; 12 Models (42 AA Effort Configs)
             </span>
           </div>
           <h1 class="text-xl md:text-2xl font-bold text-[var(--foreground)]">
             Custom AI Intelligence vs. Cost-per-Task &amp; Pareto Frontier Analyzer
           </h1>
           <p class="text-sm text-[var(--muted-foreground)] mt-1">
-            Harmonizes sub-benchmark scores and per-task token economics across Artificial Analysis v5.1 and Vals Index v2.3. Blended &amp; Vals presets compare all 12 models using the exact reasoning effort evaluated by Vals Index (6 Max, 1 XHigh, 5 High); Artificial Analysis-only views (0% Vals weight) automatically unlock all 28 additional AA reasoning effort configurations (both higher and lower efforts scoring at or above Muse Ember 1.1) to match AA's multi-effort Pareto frontier.
+            Harmonizes sub-benchmark scores and per-task token economics across Artificial Analysis v5.1.1 and Vals Index v2.3. Blended &amp; Vals presets compare all 12 models using the exact reasoning effort evaluated by Vals Index (6 Max, 1 XHigh, 5 High); Artificial Analysis-only views (0% Vals weight) automatically unlock all 30 additional AA reasoning effort configurations (both higher and lower efforts scoring at or above Muse Ember 1.1) to match AA's multi-effort Pareto frontier.
           </p>
         </div>
 
@@ -91,7 +91,7 @@
             AA (No-Sci)
           </button>
           <button onclick="applyPreset('aa_official')" id="preset_aa_official" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition">
-            Official AA Index v5.1 (25% Science)
+            Official AA Index v5.1.1 (25% Science)
           </button>
           <button onclick="applyPreset('vals_official')" id="preset_vals_official" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition">
             Official Vals Index v2.3 (GDP Weights)
@@ -111,146 +111,177 @@
 
     <!-- TAB 1: PARETO CHART, WEIGHT CONTROLS & LEADERBOARD -->
     <div id="tabExplorer" class="space-y-5">
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
 
-        <!-- LEFT COLUMN (5 cols): CUSTOM WEIGHTING CONTROLS -->
-        <div class="xl:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm flex flex-col self-start">
-          <div class="flex items-center justify-between pb-3 border-b border-[var(--border)]">
+      <!-- 1. FULL-WIDTH PARETO FRONTIER CHART -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+        <div id="section-chart_header" onclick="toggleSection('section-chart')" class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[var(--border)] cursor-pointer">
+          <div class="flex items-start gap-2.5">
+            <div class="mt-0.5"><button id="section-chart_toggle" type="button" onclick="event.stopPropagation(); toggleSection('section-chart')" aria-expanded="true" aria-controls="section-chart_body" aria-label="Toggle Pareto Frontier Chart" title="Collapse or expand Pareto Frontier Chart" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0"><svg id="section-chart_chevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(0deg);"><polyline points="6 9 12 15 18 9"></polyline></svg></button></div>
+            <div>
+              <h2 id="chartTitle" class="text-base font-bold text-[var(--foreground)]">
+                Harmonized Score vs. Cost per Task (Pareto Frontier &bull; Vals-Matched Reasoning)
+              </h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Models on the <span class="font-semibold text-emerald-500">★ Pareto Frontier</span> offer the lowest cost per task for their level of intelligence (or highest intelligence for their cost). Click any point to inspect; click again to deselect.
+              </p>
+            </div>
+          </div>
+
+          <!-- Chart Controls -->
+          <div onclick="event.stopPropagation()" class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
+              <button id="scaleLogBtn" onclick="setAxisScale('log')" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+                Log Cost
+              </button>
+              <button id="scaleLinBtn" onclick="setAxisScale('linear')" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]">
+                Linear Cost
+              </button>
+            </div>
+
+            <div class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
+              <button id="costTaskBtn" onclick="setCostMode('per_task')" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]" title="Weighted average API cost per benchmark task">
+                $/Task
+              </button>
+              <button id="costSuccBtn" onclick="setCostMode('per_success')" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]" title="Quality-adjusted cost: Cost per Task divided by Score accuracy rate">
+                $/Success
+              </button>
+            </div>
+
+            <div class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
+              <button id="scoreRawBtn" onclick="setScoreMode('raw')" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]" title="Official raw percentage score (0-100%)">
+                Raw Score
+              </button>
+              <button id="scoreNormBtn" onclick="setScoreMode('minmax')" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]" title="Rescales each sub-benchmark 0-100 across tested models before weighting">
+                Normalized
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="section-chart_body" class="mt-3">
+          <!-- Reasoning Effort Mode Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+            <div id="effortModeBadge" class="flex items-center gap-2 text-[var(--muted-foreground)]"></div>
+            <label id="toggleLowerEffortsLabel" class="inline-flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]" title="Available whenever Vals-only benchmarks are set to 0% weight">
+              <input type="checkbox" id="toggleLowerEfforts" checked onchange="updateAll()" class="rounded" />
+              <span>Include all AA reasoning efforts</span>
+            </label>
+          </div>
+
+          <!-- Interactive SVG Scatter Plot -->
+          <div class="relative mt-3 w-full">
+            <svg id="paretoSvg" viewBox="0 0 1280 500" onclick="clearSelection()" class="w-full h-auto rounded-lg bg-[var(--background)] border border-[var(--border)]"></svg>
+            <div id="chartTooltip" class="hidden fixed z-50 pointer-events-none bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl p-3 shadow-xl text-xs max-w-xs"></div>
+          </div>
+
+          <!-- Legend -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-500">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block ring-2 ring-emerald-500/30"></span>
+                Pareto Frontier Model
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>
+                Proprietary Model (Sub-optimal)
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>
+                Open-Weights Model
+              </span>
+              <span id="legendLowerEffort" class="hidden inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-blue-500/65 inline-block"></span>
+                Additional AA Effort (AA-Only)
+              </span>
+            </div>
+            <span>Tip: Click any model node to inspect its 16 sub-benchmark scores &amp; costs; click again to deselect</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. SUB-BENCHMARK WEIGHTING CONTROLS (BELOW CHART, FULL WIDTH) -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+        <div id="section-weights_header" onclick="toggleSection('section-weights')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)] cursor-pointer">
+          <div class="flex items-start gap-2.5">
+            <div class="mt-0.5"><button id="section-weights_toggle" type="button" onclick="event.stopPropagation(); toggleSection('section-weights')" aria-expanded="true" aria-controls="section-weights_body" aria-label="Toggle Sub-Benchmark Weighting Controls" title="Collapse or expand Sub-Benchmark Weighting Controls" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0"><svg id="section-weights_chevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(0deg);"><polyline points="6 9 12 15 18 9"></polyline></svg></button></div>
             <div>
               <h2 class="text-base font-bold text-[var(--foreground)]">Sub-Benchmark Weighting Controls</h2>
               <p class="text-xs text-[var(--muted-foreground)]">
                 Weights auto-normalize to 100%. Use category quick-actions or fine-tune each benchmark.
               </p>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="zeroOutCategory('Science')" class="px-2.5 py-1 rounded text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition" title="Set Science benchmarks to 0%">
-                0% Science
-              </button>
-              <button onclick="normalizeSlidersTo100()" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition" title="Snap raw slider numbers so they sum to 100">
-                Snap to 100
-              </button>
-            </div>
           </div>
-
-          <!-- Category & Sub-benchmark Sliders -->
-          <div id="slidersContainer" class="mt-3 space-y-4"></div>
+          <div onclick="event.stopPropagation()" class="flex items-center gap-1.5 shrink-0">
+            <button onclick="zeroOutCategory('Science')" class="px-2.5 py-1 rounded text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition" title="Set Science benchmarks to 0%">
+              0% Science
+            </button>
+            <button onclick="normalizeSlidersTo100()" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition" title="Snap raw slider numbers so they sum to 100">
+              Snap to 100
+            </button>
+          </div>
         </div>
 
-        <!-- RIGHT COLUMN (7 cols): PARETO FRONTIER CHART & VALUE PROPOSITION CARDS -->
-        <div class="xl:col-span-7 space-y-5">
-          <!-- Chart Card -->
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
-              <div>
-                <h2 id="chartTitle" class="text-base font-bold text-[var(--foreground)]">
-                  Harmonized Score vs. Cost per Task (Pareto Frontier &bull; Vals-Matched Reasoning)
-                </h2>
-                <p class="text-xs text-[var(--muted-foreground)]">
-                  Models on the <span class="font-semibold text-emerald-500">★ Pareto Frontier</span> offer the lowest cost per task for their level of intelligence (or highest intelligence for their cost). Click any point to inspect.
-                </p>
-              </div>
-
-              <!-- Chart Controls -->
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <div class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
-                  <button id="scaleLogBtn" onclick="setAxisScale('log')" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
-                    Log Cost
-                  </button>
-                  <button id="scaleLinBtn" onclick="setAxisScale('linear')" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]">
-                    Linear Cost
-                  </button>
-                </div>
-
-                <div class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
-                  <button id="costTaskBtn" onclick="setCostMode('per_task')" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]" title="Weighted average API cost per benchmark task">
-                    $/Task
-                  </button>
-                  <button id="costSuccBtn" onclick="setCostMode('per_success')" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]" title="Quality-adjusted cost: Cost per Task divided by Score accuracy rate">
-                    $/Success
-                  </button>
-                </div>
-
-                <div class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
-                  <button id="scoreRawBtn" onclick="setScoreMode('raw')" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]" title="Official raw percentage score (0-100%)">
-                    Raw Score
-                  </button>
-                  <button id="scoreNormBtn" onclick="setScoreMode('minmax')" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]" title="Rescales each sub-benchmark 0-100 across tested models before weighting">
-                    Normalized
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Reasoning Effort Mode Bar -->
-            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
-              <div id="effortModeBadge" class="flex items-center gap-2 text-[var(--muted-foreground)]"></div>
-              <label id="toggleLowerEffortsLabel" class="inline-flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]" title="Available whenever Vals-only benchmarks are set to 0% weight">
-                <input type="checkbox" id="toggleLowerEfforts" checked onchange="updateAll()" class="rounded" />
-                <span>Include all AA reasoning efforts</span>
-              </label>
-            </div>
-
-            <!-- Interactive SVG Scatter Plot -->
-            <div class="relative mt-3 w-full">
-              <svg id="paretoSvg" viewBox="0 0 820 430" class="w-full h-auto rounded-lg bg-[var(--background)] border border-[var(--border)]"></svg>
-              <div id="chartTooltip" class="hidden fixed z-50 pointer-events-none bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl p-3 shadow-xl text-xs max-w-xs"></div>
-            </div>
-
-            <!-- Legend -->
-            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-              <div class="flex flex-wrap items-center gap-4">
-                <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-500">
-                  <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block ring-2 ring-emerald-500/30"></span>
-                  Pareto Frontier Model
-                </span>
-                <span class="inline-flex items-center gap-1.5">
-                  <span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>
-                  Proprietary Model (Sub-optimal)
-                </span>
-                <span class="inline-flex items-center gap-1.5">
-                  <span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>
-                  Open-Weights Model
-                </span>
-                <span id="legendLowerEffort" class="hidden inline-flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-blue-500/65 inline-block"></span>
-                  Additional AA Effort (AA-Only)
-                </span>
-              </div>
-              <span>Tip: Click any model node to inspect its 16 sub-benchmark scores &amp; costs</span>
-            </div>
-          </div>
-
-          <!-- Pareto Frontier Value Proposition Cards -->
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
-            <div class="flex items-center justify-between mb-3">
-              <div>
-                <h3 class="text-sm font-bold text-[var(--foreground)]">
-                  ★ Active Pareto Frontier: Best Value Proposition at Each Intelligence Tier
-                </h3>
-                <p class="text-xs text-[var(--muted-foreground)]">
-                  Ordered from lowest cost to highest intelligence under your current custom weights, showing marginal cost per +1 point gained.
-                </p>
-              </div>
-              <span id="paretoCountBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-500"></span>
-            </div>
-            <div id="paretoCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-          </div>
-
-          <!-- Selected Model Deep-Dive Inspector -->
-          <div id="modelInspectorCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm"></div>
+        <div id="section-weights_body" class="mt-4">
+          <div id="slidersContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start"></div>
         </div>
       </div>
 
-      <!-- FULL LEADERBOARD TABLE -->
+      <!-- 3. ACTIVE PARETO FRONTIER VALUE PROPOSITION CARDS -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 id="leaderboardTitle" class="text-base font-bold text-[var(--foreground)]">Complete Model Leaderboard &amp; Official Benchmark Comparison (Vals-Matched Reasoning)</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">
-              Compares your custom Score &amp; Cost/Task against official Artificial Analysis v5.1 and Vals Index v2.3 standings. Additional AA reasoning effort configurations appear automatically when Vals-only weights are 0%. Click any row to inspect.
-            </p>
+        <div id="section-pareto-cards_header" onclick="toggleSection('section-pareto-cards')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)] cursor-pointer">
+          <div class="flex items-start gap-2.5">
+            <div class="mt-0.5"><button id="section-pareto-cards_toggle" type="button" onclick="event.stopPropagation(); toggleSection('section-pareto-cards')" aria-expanded="true" aria-controls="section-pareto-cards_body" aria-label="Toggle Active Pareto Frontier Cards" title="Collapse or expand Active Pareto Frontier Cards" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0"><svg id="section-pareto-cards_chevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(0deg);"><polyline points="6 9 12 15 18 9"></polyline></svg></button></div>
+            <div>
+              <h3 class="text-sm font-bold text-[var(--foreground)]">
+                ★ Active Pareto Frontier: Best Value Proposition at Each Intelligence Tier
+              </h3>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Ordered from lowest cost to highest intelligence under your current custom weights, showing marginal cost per +1 point gained.
+              </p>
+            </div>
           </div>
-          <div class="flex items-center gap-2 text-xs">
+          <span id="paretoCountBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-500 shrink-0"></span>
+        </div>
+        <div id="section-pareto-cards_body" class="mt-3">
+          <div id="paretoCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- 4. SELECTED MODEL DEEP-DIVE INSPECTOR -->
+      <div id="modelInspectorCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+        <div id="section-inspector_header" onclick="toggleSection('section-inspector')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)] cursor-pointer">
+          <div class="flex items-start gap-2.5">
+            <div class="mt-0.5"><button id="section-inspector_toggle" type="button" onclick="event.stopPropagation(); toggleSection('section-inspector')" aria-expanded="true" aria-controls="section-inspector_body" aria-label="Toggle Selected Model Deep-Dive" title="Collapse or expand Selected Model Deep-Dive" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0"><svg id="section-inspector_chevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(0deg);"><polyline points="6 9 12 15 18 9"></polyline></svg></button></div>
+            <div>
+              <div id="inspectorHeaderBadges" class="flex flex-wrap items-center gap-2"></div>
+              <h3 id="inspectorHeaderTitle" class="text-base font-bold text-[var(--foreground)] mt-0.5">
+                Selected Model Deep-Dive
+              </h3>
+            </div>
+          </div>
+          <div onclick="event.stopPropagation()" class="flex items-center gap-4 shrink-0">
+            <div id="inspectorHeaderMetrics" class="hidden flex items-center gap-4"></div>
+            <button id="inspectorDeselectBtn" type="button" onclick="clearSelection(event)" class="hidden px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
+              Deselect
+            </button>
+          </div>
+        </div>
+        <div id="section-inspector_body" class="mt-3"></div>
+      </div>
+
+      <!-- 5. FULL LEADERBOARD TABLE -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+        <div id="section-leaderboard_header" onclick="toggleSection('section-leaderboard')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)] cursor-pointer">
+          <div class="flex items-start gap-2.5">
+            <div class="mt-0.5"><button id="section-leaderboard_toggle" type="button" onclick="event.stopPropagation(); toggleSection('section-leaderboard')" aria-expanded="true" aria-controls="section-leaderboard_body" aria-label="Toggle Complete Model Leaderboard" title="Collapse or expand Complete Model Leaderboard" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0"><svg id="section-leaderboard_chevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(0deg);"><polyline points="6 9 12 15 18 9"></polyline></svg></button></div>
+            <div>
+              <h2 id="leaderboardTitle" class="text-base font-bold text-[var(--foreground)]">Complete Model Leaderboard &amp; Official Benchmark Comparison (Vals-Matched Reasoning)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Compares your custom Score &amp; Cost/Task against official Artificial Analysis v5.1.1 and Vals Index v2.3 standings. Additional AA reasoning effort configurations appear automatically when Vals-only weights are 0%. Click any row to inspect; click again to deselect.
+              </p>
+            </div>
+          </div>
+          <div onclick="event.stopPropagation()" class="flex items-center gap-2 text-xs shrink-0">
             <label class="flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]">
               <input type="checkbox" id="filterParetoOnly" onchange="updateAll()" class="rounded" />
               <span>Show Pareto Frontier models only</span>
@@ -258,7 +289,7 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto custom-scroll">
+        <div id="section-leaderboard_body" class="mt-4 overflow-x-auto custom-scroll">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] uppercase tracking-wider">
@@ -269,7 +300,7 @@
                 <th class="py-2.5 px-3 font-semibold text-right">Harmonized $/Task</th>
                 <th class="py-2.5 px-3 font-semibold text-right">Quality-Adj $/Success</th>
                 <th class="py-2.5 px-3 font-semibold text-center">Pareto Status</th>
-                <th class="py-2.5 px-3 font-semibold text-right">AA v5.1 Score ($/Task)</th>
+                <th class="py-2.5 px-3 font-semibold text-right">AA v5.1.1 Score ($/Task)</th>
                 <th class="py-2.5 px-3 font-semibold text-right">Vals v2.3 Score ($/Test)</th>
                 <th class="py-2.5 px-3 font-semibold text-right">Rank Shift vs AA</th>
               </tr>
@@ -283,14 +314,17 @@
     <!-- TAB 2: 12x16 SUB-BENCHMARK SCORE & COST MATRIX -->
     <div id="tabMatrix" class="hidden space-y-5">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 id="matrixTitle" class="text-base font-bold text-[var(--foreground)]">Full 12-Model &times; 16-Sub-Benchmark Matrix</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">
-              Inspect individual sub-benchmark accuracy scores (%) or estimated API cost per task ($ USD) across every active configuration in Artificial Analysis v5.1 and Vals Index v2.3.
-            </p>
+        <div id="section-matrix_header" onclick="toggleSection('section-matrix')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)] cursor-pointer">
+          <div class="flex items-start gap-2.5">
+            <div class="mt-0.5"><button id="section-matrix_toggle" type="button" onclick="event.stopPropagation(); toggleSection('section-matrix')" aria-expanded="true" aria-controls="section-matrix_body" aria-label="Toggle Sub-Benchmark Matrix" title="Collapse or expand Sub-Benchmark Matrix" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0"><svg id="section-matrix_chevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(0deg);"><polyline points="6 9 12 15 18 9"></polyline></svg></button></div>
+            <div>
+              <h2 id="matrixTitle" class="text-base font-bold text-[var(--foreground)]">Full 12-Model &times; 16-Sub-Benchmark Matrix</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Inspect individual sub-benchmark accuracy scores (%) or estimated API cost per task ($ USD) across every active configuration in Artificial Analysis v5.1.1 and Vals Index v2.3.
+              </p>
+            </div>
           </div>
-          <div class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
+          <div onclick="event.stopPropagation()" class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs shrink-0">
             <button id="matrixModeScoreBtn" onclick="setMatrixMode('score')" class="px-3 py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
               Show Accuracy Scores (%)
             </button>
@@ -302,7 +336,7 @@
             </button>
           </div>
         </div>
-        <div class="overflow-x-auto custom-scroll">
+        <div id="section-matrix_body" class="mt-4 overflow-x-auto custom-scroll">
           <table id="matrixTable" class="w-full text-left border-collapse text-xs"></table>
         </div>
       </div>
@@ -310,98 +344,125 @@
 
     <!-- TAB 3: METHODOLOGY & COST HARMONIZATION -->
     <div id="tabMethodology" class="hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
-          <h2 class="text-base font-bold text-[var(--foreground)]">1. Sub-Benchmark Architecture &amp; Vals-Matched Reasoning Standardization</h2>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Both benchmarks are composite indices, but they weight capabilities and evaluate reasoning efforts differently:
-          </p>
-          <ul class="text-xs text-[var(--foreground)] space-y-2 list-disc pl-4">
-            <li>
-              <strong>Artificial Analysis Intelligence Index v5.1</strong> divides weight evenly across four 25% pillars:
-              <span class="text-[var(--muted-foreground)]">
-                <strong>Knowledge Work (25%)</strong> [AA-Briefcase v1.1 15%, AutomationBench-AA 1.5 5%, GDP.pdf v1.1 5%],
-                <strong>Coding (25%)</strong> [FrontierCode-AA 2.0 15%, Terminal-Bench 4.1 10%],
-                <strong>Science (25%)</strong> [Terminal-Bench-Science 0.1 15%, FrontierPhysics 10% (replacing CritPt v2 Hard)], and
-                <strong>General (25%)</strong> [AA-Omniscience v1.1 15%, HLE-Diamond 10%].
-              </span>
-            </li>
-            <li>
-              <strong>Vals Index v2.3</strong> weights four professional agentic sectors strictly by their share of U.S. GDP (denominator 15.3):
-              <span class="text-[var(--muted-foreground)]">
-                <strong>Finance (8.0 / 15.3 = 52.29%)</strong> [Finance Agent v2.1 26.14%, EMB v1.1 Excel Modeling 26.14%],
-                <strong>Coding (5.6 / 15.3 = 36.60%)</strong> [Terminal-Bench 4.1 12.20%, Vibe Code Bench v1.1.1 12.20%, Code Migration v1.1 12.20%],
-                <strong>Legal (1.2 / 15.3 = 7.84%)</strong> [Legal Research Bench v2 3.92%, HLAB-Vals-1.1 3.92%], and
-                <strong>Tax (0.5 / 15.3 = 3.27%)</strong> [Tax Agent Bench 3.27%].
-              </span>
-            </li>
-            <li>
-              <strong>Multi-Effort AA Views vs. Vals-Matched Harmonized Views:</strong> Vals Index v2.3 evaluates each model at a single reasoning setting — not always Max (specifically <strong>High</strong> for <em>Claude Opus 5.6</em>, <em>Claude Sonnet 5.6</em>, <em>Claude Fable 5.2</em>, <em>Gemini 4 Carbon</em>, and <em>Gemini Helium</em>; <strong>XHigh</strong> for <em>Gemini 4 Neon</em>; and <strong>Max</strong> for <em>GPT-6.3 Astra</em>, <em>GPT-6.2 Sol</em>, <em>GPT-6.1 Terra</em>, <em>Muse Wonder Full</em>, <em>Muse Ember 1.1</em>, and <em>DeepSeek V4.1 Flash 1214</em>). Whenever any Vals-only benchmark has positive weight, the harmonized benchmark strictly pairs each model's Vals score with its <strong>exact matching reasoning setting</strong> on Artificial Analysis for an apples-to-apples comparison. When viewing any Artificial Analysis-only weighting (such as <em>Official AA Index v5.1</em> or <em>AA (No-Sci)</em>, where all Vals-only benchmarks have 0% weight), the chart and Pareto frontier automatically unlock all <strong>40 AA effort configurations</strong> (12 Vals-matched + 28 additional higher/lower efforts scoring at or above our <em>Muse Ember 1.1</em> floor of 37%) to match AA's official multi-effort Pareto curve.
-            </li>
-            <li>
-              <strong>Why Removing the 25% Science Pillar Shifts the Pareto Frontier:</strong> Models like <em>Muse Wonder Full</em> and <em>DeepSeek V4.1 Flash 1214</em> drop sharply on AA v5.1 due to AA's private Science benchmarks (<em>TB-Science 0.1</em>, <em>FrontierPhysics</em>) and <em>HLE-Diamond</em>, while remaining highly competitive on enterprise workflows in Vals v2.3. Zeroing out Science with Vals-matched reasoning efforts elevates <strong>Claude Opus 5.6 (High)</strong> to #1 overall (65.89% @ $6.31/task), ahead of <strong>GPT-6.3 Astra (Max)</strong> (65.63% @ $13.45/task) and <strong>Gemini 4 Neon (XHigh)</strong> (65.33% @ $7.35/task), with <strong>Claude Sonnet 5.6 (High)</strong> ($3.61/task), <strong>GPT-6.2 Sol (Max)</strong> ($2.08/task), <strong>Gemini Helium (High)</strong> ($1.96/task), and <strong>DeepSeek V4.1 Flash 1214 (Max)</strong> ($0.91/task) anchoring the mid-tier and open-weights Pareto frontier.
-            </li>
-          </ul>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+          <div id="section-method-arch_header" onclick="toggleSection('section-method-arch')" class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border)] cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <button id="section-method-arch_toggle" type="button" onclick="event.stopPropagation(); toggleSection('section-method-arch')" aria-expanded="true" aria-controls="section-method-arch_body" aria-label="Toggle Sub-Benchmark Architecture" title="Collapse or expand Sub-Benchmark Architecture" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0"><svg id="section-method-arch_chevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(0deg);"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+              <h2 class="text-base font-bold text-[var(--foreground)]">1. Sub-Benchmark Architecture &amp; Vals-Matched Reasoning Standardization</h2>
+            </div>
+          </div>
+          <div id="section-method-arch_body" class="mt-3 space-y-3">
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Both benchmarks are composite indices, but they weight capabilities and evaluate reasoning efforts differently:
+            </p>
+            <ul class="text-xs text-[var(--foreground)] space-y-2 list-disc pl-4">
+              <li>
+                <strong>Artificial Analysis Intelligence Index v5.1.1</strong> divides weight evenly across four 25% pillars:
+                <span class="text-[var(--muted-foreground)]">
+                  <strong>Knowledge Work (25%)</strong> [AA-Briefcase v1.1 15%, AutomationBench-AA 1.5 5%, GDP.pdf v1.1 5%],
+                  <strong>Coding (25%)</strong> [FrontierCode-AA 2.0 15%, Terminal-Bench 4.1 10%],
+                  <strong>Science (25%)</strong> [Terminal-Bench-Science 0.1 15%, FrontierPhysics 10% (replacing CritPt v2 Hard)], and
+                  <strong>General (25%)</strong> [AA-Omniscience v1.1 15%, HLE-Diamond 10%].
+                  In v5.1.1, <em>Terminal-Bench 4.1</em> and <em>Terminal-Bench-Science 0.1</em> moved to <code>mini-swe-agent 3.1.0</code> with context compaction, and <em>FrontierPhysics</em> grading now includes runs that reach the 20-hour time limit during a tool call.
+                </span>
+              </li>
+              <li>
+                <strong>Vals Index v2.3</strong> weights four professional agentic sectors strictly by their share of U.S. GDP (denominator 15.3):
+                <span class="text-[var(--muted-foreground)]">
+                  <strong>Finance (8.0 / 15.3 = 52.29%)</strong> [Finance Agent v2.1 26.14%, EMB v1.1 Excel Modeling 26.14%],
+                  <strong>Coding (5.6 / 15.3 = 36.60%)</strong> [Terminal-Bench 4.1 12.20%, Vibe Code Bench v1.1.1 12.20%, Code Migration v1.1 12.20%],
+                  <strong>Legal (1.2 / 15.3 = 7.84%)</strong> [Legal Research Bench v2 3.92%, HLAB-Vals-1.1 3.92%], and
+                  <strong>Tax (0.5 / 15.3 = 3.27%)</strong> [Tax Agent Bench 3.27%].
+                </span>
+              </li>
+              <li>
+                <strong>Multi-Effort AA Views vs. Vals-Matched Harmonized Views:</strong> Vals Index v2.3 evaluates each model at a single reasoning setting — not always Max (specifically <strong>High</strong> for <em>Claude Opus 5.6</em>, <em>Claude Sonnet 5.6</em>, <em>Claude Fable 5.2</em>, <em>Gemini 4 Carbon</em>, and <em>Gemini Helium</em>; <strong>XHigh</strong> for <em>Gemini 4 Neon</em>; and <strong>Max</strong> for <em>GPT-6.3 Astra</em>, <em>GPT-6.2 Sol</em>, <em>GPT-6.1 Terra</em>, <em>Muse Wonder Full</em>, <em>Muse Ember 1.1</em>, and <em>DeepSeek V4.1 Flash 1214</em>). Whenever any Vals-only benchmark has positive weight, the harmonized benchmark strictly pairs each model's Vals score with its <strong>exact matching reasoning setting</strong> on Artificial Analysis for an apples-to-apples comparison. When viewing any Artificial Analysis-only weighting (such as <em>Official AA Index v5.1.1</em> or <em>AA (No-Sci)</em>, where all Vals-only benchmarks have 0% weight), the chart and Pareto frontier automatically unlock all <strong>42 AA effort configurations</strong> (12 Vals-matched + 30 additional higher/lower efforts scoring at or above our <em>Muse Ember 1.1</em> floor of 37%) to match AA's official multi-effort Pareto curve.
+              </li>
+              <li>
+                <strong>Why Removing the 25% Science Pillar Shifts the Pareto Frontier:</strong> Models like <em>Muse Wonder Full</em> and <em>DeepSeek V4.1 Flash 1214</em> drop sharply on AA v5.1.1 due to AA's private Science benchmarks (<em>TB-Science 0.1</em>, <em>FrontierPhysics</em>) and <em>HLE-Diamond</em>, while remaining highly competitive on enterprise workflows in Vals v2.3. Zeroing out Science with Vals-matched reasoning efforts elevates <strong>Claude Opus 5.6 (High)</strong> to #1 overall (65.89% @ $6.31/task), ahead of <strong>GPT-6.3 Astra (Max)</strong> (65.63% @ $13.78/task) and <strong>Gemini 4 Neon (XHigh)</strong> (65.13% @ $7.36/task), with <strong>Claude Sonnet 5.6 (High)</strong> ($3.61/task), <strong>GPT-6.2 Sol (Max)</strong> ($2.08/task), <strong>Gemini Helium (High)</strong> ($1.95/task), and <strong>DeepSeek V4.1 Flash 1214 (Max)</strong> ($1.02/task) anchoring the mid-tier and open-weights Pareto frontier.
+              </li>
+            </ul>
+          </div>
         </div>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
-          <h2 class="text-base font-bold text-[var(--foreground)]">2. Solving the Cost-per-Task Harmonization Challenge</h2>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Why does a model like <strong>GPT-6.3 Astra (Max)</strong> have a published cost of <strong>$8.06/task</strong> on Artificial Analysis v5.1, but <strong>$19.70/test</strong> on Vals Index v2.3?
-          </p>
-          <ul class="text-xs text-[var(--foreground)] space-y-2 list-disc pl-4">
-            <li>
-              <strong>Both indices define composite cost as a weighted average of single-task costs:</strong>
-              <div class="my-1.5 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs">
-                Cost_Composite(m) = &Sigma;_k ( w_k / &Sigma; w ) &times; Cost_Per_Task(k, m)
-              </div>
-              where <code>Cost_Per_Task(k, m) = (Total Input, Cache &amp; Output/Reasoning Cost on Benchmark k) / Task_Count(k)</code>.
-            </li>
-            <li>
-              <strong>Agentic vs. Single-Turn Token Asymmetry:</strong> In AA v5.1, long-horizon agentic evaluations (<em>AA-Briefcase, AutomationBench-AA 1.5, GDP.pdf v1.1, FrontierCode-AA 2.0, Terminal-Bench 4.1, TB-Science, FrontierPhysics</em>) account for 75% of index weight and consume the vast majority of output/reasoning tokens. Meanwhile, 25% of AA v5.1 weight sits in single-turn tests (<em>AA-Omniscience v1.1</em> and <em>HLE-Diamond</em>), which cost significantly less per question.
-            </li>
-            <li>
-              <strong>Vals v2.3 is 100% Long-Horizon Agentic Workflows:</strong> Every single component of Vals v2.3 involves multi-turn tool-use loops (SEC EDGAR search, spreadsheet modeling, full-stack app building, COBOL migration, legal brief drafting). Thus, Vals v2.3 has zero cheap single-turn trivia questions diluting the average task cost.
-            </li>
-            <li>
-              <strong>Exact Calibration Guarantee:</strong> By decomposing each sub-benchmark <code>k</code> into its empirical token intensity profile (<code>cost_intensity_k</code> based on uncached input, cached context reads, and multi-turn reasoning output) and anchoring <em>Terminal-Bench 4.1</em> across both suites, setting the sliders to <strong>Official AA v5.1</strong> reproduces AA's exact Cost/Task across all 40 reasoning effort configs (e.g., $11.56 Claude Opus 5.6 Max, $2.20 Claude Opus 5.6 High, $1.42 Claude Sonnet 5.6 High, $8.06 GPT-6.3 Astra Max, $7.52 Gemini 4 Neon XHigh, $1.14 GPT-6.2 Sol Max, $0.09 Muse Ember 1.1 Max) and setting them to <strong>Official Vals v2.3</strong> reproduces Vals's exact Cost/Test ($19.70 GPT-6.3 Astra Max, $17.93 Claude Fable 5.2 High, $10.98 Claude Opus 5.6 High, $7.36 Gemini 4 Neon XHigh, $6.10 Claude Sonnet 5.6 High, $3.17 GPT-6.2 Sol Max, $1.66 Gemini Helium High, $0.14 Muse Ember 1.1 Max).
-            </li>
-          </ul>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+          <div id="section-method-cost_header" onclick="toggleSection('section-method-cost')" class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border)] cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <button id="section-method-cost_toggle" type="button" onclick="event.stopPropagation(); toggleSection('section-method-cost')" aria-expanded="true" aria-controls="section-method-cost_body" aria-label="Toggle Cost Harmonization Methodology" title="Collapse or expand Cost Harmonization Methodology" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0"><svg id="section-method-cost_chevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(0deg);"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+              <h2 class="text-base font-bold text-[var(--foreground)]">2. Solving the Cost-per-Task Harmonization Challenge</h2>
+            </div>
+          </div>
+          <div id="section-method-cost_body" class="mt-3 space-y-3">
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Why does a model like <strong>GPT-6.3 Astra (Max)</strong> have a published cost of <strong>$8.71/task</strong> on Artificial Analysis v5.1.1, but <strong>$19.70/test</strong> on Vals Index v2.3?
+            </p>
+            <ul class="text-xs text-[var(--foreground)] space-y-2 list-disc pl-4">
+              <li>
+                <strong>Both indices define composite cost as a weighted average of single-task costs:</strong>
+                <div class="my-1.5 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs">
+                  Cost_Composite(m) = &Sigma;_k ( w_k / &Sigma; w ) &times; Cost_Per_Task(k, m)
+                </div>
+                where <code>Cost_Per_Task(k, m) = (Total Input, Cache &amp; Output/Reasoning Cost on Benchmark k) / Task_Count(k)</code>.
+              </li>
+              <li>
+                <strong>Agentic vs. Single-Turn Token Asymmetry:</strong> In AA v5.1.1, long-horizon agentic evaluations (<em>AA-Briefcase, AutomationBench-AA 1.5, GDP.pdf v1.1, FrontierCode-AA 2.0, Terminal-Bench 4.1, TB-Science, FrontierPhysics</em>) account for 75% of index weight and consume the vast majority of output/reasoning tokens. Meanwhile, 25% of AA v5.1.1 weight sits in single-turn tests (<em>AA-Omniscience v1.1</em> and <em>HLE-Diamond</em>), which cost significantly less per question.
+              </li>
+              <li>
+                <strong>Vals v2.3 is 100% Long-Horizon Agentic Workflows:</strong> Every single component of Vals v2.3 involves multi-turn tool-use loops (SEC EDGAR search, spreadsheet modeling, full-stack app building, COBOL migration, legal brief drafting). Thus, Vals v2.3 has zero cheap single-turn trivia questions diluting the average task cost.
+              </li>
+              <li>
+                <strong>Exact Calibration Guarantee:</strong> By decomposing each sub-benchmark <code>k</code> into its empirical token intensity profile (<code>cost_intensity_k</code> based on uncached input, cached context reads, and multi-turn reasoning output) and anchoring <em>Terminal-Bench 4.1</em> across both suites, setting the sliders to <strong>Official AA v5.1.1</strong> reproduces AA's exact Cost/Task across all 42 reasoning effort configs (e.g., $11.54 Claude Opus 5.6 Max, $2.20 Claude Opus 5.6 High, $1.42 Claude Sonnet 5.6 High, $8.71 GPT-6.3 Astra Max, $7.54 Gemini 4 Neon XHigh, $1.14 GPT-6.2 Sol Max, $0.0932 Muse Ember 1.1 Max) and setting them to <strong>Official Vals v2.3</strong> reproduces Vals's exact Cost/Test ($19.70 GPT-6.3 Astra Max, $17.93 Claude Fable 5.2 High, $10.98 Claude Opus 5.6 High, $7.36 Gemini 4 Neon XHigh, $6.10 Claude Sonnet 5.6 High, $3.17 GPT-6.2 Sol Max, $1.66 Gemini Helium High, $0.14 Muse Ember 1.1 Max).
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
 
       <!-- Maintenance & Update Guide Card -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-2.5">
-        <h3 class="text-sm font-bold text-[var(--foreground)]">3. Keeping the Benchmark Updated as Source Leaderboards Evolve</h3>
-        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-          All model entries, sub-benchmark schemas, and calibration logic are centralized in <code>scripts/build_dataset.py</code> and documented in <code>UPDATING.md</code>:
-        </p>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-            <div class="font-bold text-[var(--foreground)] mb-1">Step 1: Update Source Targets</div>
-            <p class="text-[var(--muted-foreground)]">
-              Add or update a model dict in <code>scripts/build_dataset.py</code> with its Vals-matched reasoning setting, <code>aa_target_score</code>, <code>aa_target_cost</code>, <code>vals_target_score</code>, <code>vals_target_cost</code>, and additional AA-only effort variants in <code>AA_ALT_EFFORT_SPECS</code>.
-            </p>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+        <div id="section-method-update_header" onclick="toggleSection('section-method-update')" class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border)] cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <button id="section-method-update_toggle" type="button" onclick="event.stopPropagation(); toggleSection('section-method-update')" aria-expanded="true" aria-controls="section-method-update_body" aria-label="Toggle Maintenance & Update Guide" title="Collapse or expand Maintenance & Update Guide" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0"><svg id="section-method-update_chevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(0deg);"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+            <h3 class="text-sm font-bold text-[var(--foreground)]">3. Keeping the Benchmark Updated as Source Leaderboards Evolve</h3>
           </div>
-          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-            <div class="font-bold text-[var(--foreground)] mb-1">Step 2: Run One-Click Sync</div>
-            <p class="text-[var(--muted-foreground)]">
-              Run <code>python scripts/update_all.py</code> to auto-calibrate sub-benchmark scores/costs, regenerate <code>data/benchmark_data.json</code>, sync <code>index.html</code>, and export <code>data/harmonized_leaderboard.csv</code>.
-            </p>
-          </div>
-          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-            <div class="font-bold text-[var(--foreground)] mb-1">Step 3: Verify Pareto Frontiers</div>
-            <p class="text-[var(--muted-foreground)]">
-              <code>scripts/test_pareto_frontiers.py</code> automatically asserts that the Official AA and Official Vals presets match their published scores, costs, and Pareto frontiers.
-            </p>
+        </div>
+        <div id="section-method-update_body" class="mt-3 space-y-2.5">
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            All model entries, sub-benchmark schemas, and calibration logic are centralized in <code>scripts/build_dataset.py</code> and documented in <code>UPDATING.md</code>:
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="font-bold text-[var(--foreground)] mb-1">Step 1: Update Source Targets</div>
+              <p class="text-[var(--muted-foreground)]">
+                Add or update a model dict in <code>scripts/build_dataset.py</code> with its Vals-matched reasoning setting, <code>aa_target_score</code>, <code>aa_target_cost</code>, <code>vals_target_score</code>, <code>vals_target_cost</code>, and additional AA-only effort variants in <code>AA_ALT_EFFORT_SPECS</code>.
+              </p>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="font-bold text-[var(--foreground)] mb-1">Step 2: Run One-Click Sync</div>
+              <p class="text-[var(--muted-foreground)]">
+                Run <code>python scripts/update_all.py</code> to auto-calibrate sub-benchmark scores/costs, regenerate <code>data/benchmark_data.json</code>, sync <code>index.html</code>, and export <code>data/harmonized_leaderboard.csv</code>.
+              </p>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="font-bold text-[var(--foreground)] mb-1">Step 3: Verify Pareto Frontiers</div>
+              <p class="text-[var(--muted-foreground)]">
+                <code>scripts/test_pareto_frontiers.py</code> automatically asserts that the Official AA and Official Vals presets match their published scores, costs, and Pareto frontiers.
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Sub-Benchmark Reference Table -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
-        <h3 class="text-sm font-bold text-[var(--foreground)] mb-3">Complete Sub-Benchmark Reference &amp; Token Profile Table</h3>
-        <div class="overflow-x-auto custom-scroll">
+        <div id="section-method-table_header" onclick="toggleSection('section-method-table')" class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border)] cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <button id="section-method-table_toggle" type="button" onclick="event.stopPropagation(); toggleSection('section-method-table')" aria-expanded="true" aria-controls="section-method-table_body" aria-label="Toggle Sub-Benchmark Reference Table" title="Collapse or expand Sub-Benchmark Reference Table" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0"><svg id="section-method-table_chevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(0deg);"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+            <h3 class="text-sm font-bold text-[var(--foreground)]">Complete Sub-Benchmark Reference &amp; Token Profile Table</h3>
+          </div>
+        </div>
+        <div id="section-method-table_body" class="mt-3 overflow-x-auto custom-scroll">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] uppercase tracking-wider">
@@ -409,7 +470,7 @@
                 <th class="py-2 px-3">Source Suite</th>
                 <th class="py-2 px-3">Pillar</th>
                 <th class="py-2 px-3 text-right">Tasks</th>
-                <th class="py-2 px-3 text-right">AA v5.1 Weight</th>
+                <th class="py-2 px-3 text-right">AA v5.1.1 Weight</th>
                 <th class="py-2 px-3 text-right">Vals v2.3 Weight</th>
                 <th class="py-2 px-3 text-right">Default (No-Sci)</th>
                 <th class="py-2 px-3 text-right">Avg Input / Cache / Out Tokens</th>
@@ -511,7 +572,7 @@
             "avg_input_tokens_k": 390,
             "avg_cached_tokens_k": 1950,
             "avg_output_tokens_k": 88,
-            "description": "Shared benchmark in both AA v5.1 and Vals v2.3 measuring multi-step CLI, sysadmin, security, and software engineering in a live terminal (89 tasks)."
+            "description": "Shared benchmark in both AA v5.1.1 (mini-swe-agent 3.1.0 with context compaction) and Vals v2.3 measuring multi-step CLI, sysadmin, security, and software engineering in a live terminal (89 tasks)."
       },
       {
             "id": "vibe_code",
@@ -681,7 +742,7 @@
             "avg_input_tokens_k": 430,
             "avg_cached_tokens_k": 2000,
             "avg_output_tokens_k": 98,
-            "description": "Agentic scientific research workflows across computational biology, chemistry, earth science, and physics in a terminal (70 tasks)."
+            "description": "Agentic scientific research workflows across computational biology, chemistry, earth science, and physics in a terminal (70 tasks). AA v5.1.1 moved evaluation to mini-swe-agent 3.1.0 with context compaction."
       },
       {
             "id": "frontier_physics",
@@ -698,7 +759,7 @@
             "avg_input_tokens_k": 480,
             "avg_cached_tokens_k": 2200,
             "avg_output_tokens_k": 110,
-            "description": "New in AA v5.1 (replacing CritPt v2 Hard): end-to-end agentic physics research benchmark (BenchFlow) covering literature review, simulation/analysis, and manuscript submission (54 tasks)."
+            "description": "New in AA v5.1 (replacing CritPt v2 Hard): end-to-end agentic physics research benchmark (BenchFlow) covering literature review, simulation/analysis, and manuscript submission (54 tasks). AA v5.1.1 grading now includes runs that reach the 20-hour time limit during a tool call."
       }
 ];
 
@@ -775,7 +836,7 @@
             "price_cached_1m": 0.4,
             "price_output_1m": 40.0,
             "aa_target_score": 61.0,
-            "aa_target_cost": 8.06,
+            "aa_target_cost": 8.71,
             "vals_target_score": 71.74,
             "vals_target_cost": 19.7,
             "scores": {
@@ -797,22 +858,22 @@
                   "tax_agent": 31.03
             },
             "costs": {
-                  "terminal_bench": 13.6971,
-                  "aa_briefcase": 10.0246,
-                  "automation_bench": 4.9396,
-                  "gdp_pdf": 3.9953,
-                  "frontier_code": 11.9859,
-                  "aa_omniscience": 0.4358,
-                  "hle_diamond": 2.034,
-                  "terminal_bench_science": 10.3151,
-                  "frontier_physics": 11.2594,
-                  "vibe_code": 20.6273,
-                  "code_migration": 23.9669,
-                  "finance_agent": 18.4663,
-                  "emb_excel": 21.2166,
-                  "legal_research": 16.1089,
-                  "hlab_legal": 25.9314,
-                  "tax_agent": 17.2876
+                  "terminal_bench": 14.1439,
+                  "aa_briefcase": 10.9315,
+                  "automation_bench": 5.3866,
+                  "gdp_pdf": 4.3568,
+                  "frontier_code": 13.0703,
+                  "aa_omniscience": 0.4753,
+                  "hle_diamond": 2.218,
+                  "terminal_bench_science": 11.2484,
+                  "frontier_physics": 12.2782,
+                  "vibe_code": 20.5649,
+                  "code_migration": 23.8944,
+                  "finance_agent": 18.4104,
+                  "emb_excel": 21.1525,
+                  "legal_research": 16.0602,
+                  "hlab_legal": 25.853,
+                  "tax_agent": 17.2353
             }
       },
       {
@@ -887,18 +948,18 @@
             "price_cached_1m": 0.15,
             "price_output_1m": 15.0,
             "aa_target_score": 59.0,
-            "aa_target_cost": 7.52,
+            "aa_target_cost": 7.54,
             "vals_target_score": 69.76,
             "vals_target_cost": 7.36,
             "scores": {
-                  "aa_briefcase": 70.09,
+                  "aa_briefcase": 69.14,
                   "automation_bench": 89.3,
                   "gdp_pdf": 41.0,
                   "frontier_code": 44.4,
                   "terminal_bench": 63.6,
-                  "aa_omniscience": 59.08,
+                  "aa_omniscience": 58.13,
                   "hle_diamond": 71.3,
-                  "terminal_bench_science": 70.0,
+                  "terminal_bench_science": 71.9,
                   "frontier_physics": 24.6,
                   "vibe_code": 93.7,
                   "code_migration": 64.65,
@@ -909,22 +970,22 @@
                   "tax_agent": 54.89
             },
             "costs": {
-                  "terminal_bench": 8.217,
-                  "aa_briefcase": 10.0365,
-                  "automation_bench": 4.9455,
-                  "gdp_pdf": 4.0001,
-                  "frontier_code": 12.0002,
-                  "aa_omniscience": 0.4364,
-                  "hle_diamond": 2.0364,
-                  "terminal_bench_science": 10.3275,
-                  "frontier_physics": 11.2729,
-                  "vibe_code": 7.2737,
-                  "code_migration": 8.4514,
-                  "finance_agent": 6.5117,
-                  "emb_excel": 7.4816,
-                  "legal_research": 5.6804,
-                  "hlab_legal": 9.1441,
-                  "tax_agent": 6.0961
+                  "terminal_bench": 8.2308,
+                  "aa_briefcase": 10.0643,
+                  "automation_bench": 4.9593,
+                  "gdp_pdf": 4.0112,
+                  "frontier_code": 12.0336,
+                  "aa_omniscience": 0.4376,
+                  "hle_diamond": 2.0421,
+                  "terminal_bench_science": 10.3562,
+                  "frontier_physics": 11.3043,
+                  "vibe_code": 7.2718,
+                  "code_migration": 8.4492,
+                  "finance_agent": 6.51,
+                  "emb_excel": 7.4796,
+                  "legal_research": 5.6789,
+                  "hlab_legal": 9.1417,
+                  "tax_agent": 6.0945
             }
       },
       {
@@ -943,21 +1004,21 @@
             "price_cached_1m": 0.2,
             "price_output_1m": 20.0,
             "aa_target_score": 55.0,
-            "aa_target_cost": 8.8,
+            "aa_target_cost": 8.75,
             "vals_target_score": 69.27,
             "vals_target_cost": 10.51,
             "scores": {
-                  "aa_briefcase": 61.3,
+                  "aa_briefcase": 65.1,
                   "automation_bench": 77.5,
-                  "gdp_pdf": 41.4,
-                  "frontier_code": 41.8,
-                  "terminal_bench": 66.0,
-                  "aa_omniscience": 60.4,
+                  "gdp_pdf": 41.2,
+                  "frontier_code": 40.6,
+                  "terminal_bench": 66.7,
+                  "aa_omniscience": 56.7,
                   "hle_diamond": 69.1,
-                  "terminal_bench_science": 65.0,
+                  "terminal_bench_science": 65.7,
                   "frontier_physics": 12.7,
                   "vibe_code": 89.06,
-                  "code_migration": 68.29,
+                  "code_migration": 67.59,
                   "finance_agent": 67.16,
                   "emb_excel": 76.47,
                   "legal_research": 55.77,
@@ -965,22 +1026,22 @@
                   "tax_agent": 48.86
             },
             "costs": {
-                  "terminal_bench": 10.4011,
-                  "aa_briefcase": 11.6273,
-                  "automation_bench": 5.7293,
-                  "gdp_pdf": 4.634,
-                  "frontier_code": 13.9021,
-                  "aa_omniscience": 0.5055,
-                  "hle_diamond": 2.3591,
-                  "terminal_bench_science": 11.9642,
-                  "frontier_physics": 13.0595,
-                  "vibe_code": 10.5729,
-                  "code_migration": 12.2847,
-                  "finance_agent": 9.4652,
-                  "emb_excel": 10.8749,
-                  "legal_research": 8.2569,
-                  "hlab_legal": 13.2916,
-                  "tax_agent": 8.8611
+                  "terminal_bench": 10.3668,
+                  "aa_briefcase": 11.5573,
+                  "automation_bench": 5.695,
+                  "gdp_pdf": 4.6062,
+                  "frontier_code": 13.8187,
+                  "aa_omniscience": 0.5025,
+                  "hle_diamond": 2.345,
+                  "terminal_bench_science": 11.8924,
+                  "frontier_physics": 12.9812,
+                  "vibe_code": 10.5776,
+                  "code_migration": 12.2902,
+                  "finance_agent": 9.4695,
+                  "emb_excel": 10.8799,
+                  "legal_research": 8.2606,
+                  "hlab_legal": 13.2976,
+                  "tax_agent": 8.8651
             }
       },
       {
@@ -1111,18 +1172,18 @@
             "price_cached_1m": 0.075,
             "price_output_1m": 7.5,
             "aa_target_score": 50.0,
-            "aa_target_cost": 2.28,
+            "aa_target_cost": 2.25,
             "vals_target_score": 63.55,
             "vals_target_cost": 1.662,
             "scores": {
-                  "aa_briefcase": 72.67,
+                  "aa_briefcase": 71.97,
                   "automation_bench": 80.5,
                   "gdp_pdf": 36.4,
                   "frontier_code": 37.1,
                   "terminal_bench": 46.97,
-                  "aa_omniscience": 57.68,
+                  "aa_omniscience": 56.98,
                   "hle_diamond": 57.1,
-                  "terminal_bench_science": 50.0,
+                  "terminal_bench_science": 51.4,
                   "frontier_physics": 11.3,
                   "vibe_code": 74.88,
                   "code_migration": 63.2,
@@ -1133,22 +1194,22 @@
                   "tax_agent": 44.47
             },
             "costs": {
-                  "terminal_bench": 2.2556,
-                  "aa_briefcase": 3.0784,
-                  "automation_bench": 1.5169,
-                  "gdp_pdf": 1.2269,
-                  "frontier_code": 3.6806,
-                  "aa_omniscience": 0.1338,
-                  "hle_diamond": 0.6246,
-                  "terminal_bench_science": 3.1675,
-                  "frontier_physics": 3.4575,
-                  "vibe_code": 1.5867,
-                  "code_migration": 1.8436,
-                  "finance_agent": 1.4204,
-                  "emb_excel": 1.632,
-                  "legal_research": 1.2391,
-                  "hlab_legal": 1.9947,
-                  "tax_agent": 1.3298
+                  "terminal_bench": 2.2349,
+                  "aa_briefcase": 3.0364,
+                  "automation_bench": 1.4962,
+                  "gdp_pdf": 1.2102,
+                  "frontier_code": 3.6306,
+                  "aa_omniscience": 0.132,
+                  "hle_diamond": 0.6161,
+                  "terminal_bench_science": 3.1245,
+                  "frontier_physics": 3.4105,
+                  "vibe_code": 1.5896,
+                  "code_migration": 1.8469,
+                  "finance_agent": 1.423,
+                  "emb_excel": 1.635,
+                  "legal_research": 1.2414,
+                  "hlab_legal": 1.9983,
+                  "tax_agent": 1.3322
             }
       },
       {
@@ -1167,21 +1228,21 @@
             "price_cached_1m": 0.2,
             "price_output_1m": 20.0,
             "aa_target_score": 46.0,
-            "aa_target_cost": 7.83,
+            "aa_target_cost": 8.32,
             "vals_target_score": 64.67,
             "vals_target_cost": 6.81,
             "scores": {
-                  "aa_briefcase": 62.71,
+                  "aa_briefcase": 61.24,
                   "automation_bench": 66.8,
                   "gdp_pdf": 50.0,
-                  "frontier_code": 35.0,
-                  "terminal_bench": 55.0,
-                  "aa_omniscience": 53.22,
-                  "hle_diamond": 49.0,
-                  "terminal_bench_science": 37.0,
+                  "frontier_code": 37.8,
+                  "terminal_bench": 55.6,
+                  "aa_omniscience": 51.73,
+                  "hle_diamond": 48.5,
+                  "terminal_bench_science": 37.1,
                   "frontier_physics": 15.7,
                   "vibe_code": 86.8,
-                  "code_migration": 63.56,
+                  "code_migration": 62.96,
                   "finance_agent": 64.5,
                   "emb_excel": 72.8,
                   "legal_research": 46.5,
@@ -1189,22 +1250,22 @@
                   "tax_agent": 39.8
             },
             "costs": {
-                  "terminal_bench": 8.2025,
-                  "aa_briefcase": 10.5032,
-                  "automation_bench": 5.1755,
-                  "gdp_pdf": 4.1861,
-                  "frontier_code": 12.5582,
-                  "aa_omniscience": 0.4567,
-                  "hle_diamond": 2.1311,
-                  "terminal_bench_science": 10.8076,
-                  "frontier_physics": 11.7971,
-                  "vibe_code": 6.6465,
-                  "code_migration": 7.7226,
-                  "finance_agent": 5.9502,
-                  "emb_excel": 6.8364,
-                  "legal_research": 5.1906,
-                  "hlab_legal": 8.3556,
-                  "tax_agent": 5.5704
+                  "terminal_bench": 8.5393,
+                  "aa_briefcase": 11.187,
+                  "automation_bench": 5.5124,
+                  "gdp_pdf": 4.4586,
+                  "frontier_code": 13.3757,
+                  "aa_omniscience": 0.4864,
+                  "hle_diamond": 2.2698,
+                  "terminal_bench_science": 11.5112,
+                  "frontier_physics": 12.565,
+                  "vibe_code": 6.5995,
+                  "code_migration": 7.668,
+                  "finance_agent": 5.9081,
+                  "emb_excel": 6.788,
+                  "legal_research": 5.1539,
+                  "hlab_legal": 8.2965,
+                  "tax_agent": 5.531
             }
       },
       {
@@ -1227,14 +1288,14 @@
             "vals_target_score": 59.84,
             "vals_target_cost": 2.93,
             "scores": {
-                  "aa_briefcase": 61.59,
+                  "aa_briefcase": 61.34,
                   "automation_bench": 64.0,
                   "gdp_pdf": 42.6,
                   "frontier_code": 42.1,
                   "terminal_bench": 56.6,
-                  "aa_omniscience": 37.18,
+                  "aa_omniscience": 36.93,
                   "hle_diamond": 47.3,
-                  "terminal_bench_science": 57.6,
+                  "terminal_bench_science": 58.1,
                   "frontier_physics": 15.1,
                   "vibe_code": 84.0,
                   "code_migration": 59.88,
@@ -1279,18 +1340,18 @@
             "price_cached_1m": 0.002,
             "price_output_1m": 0.35,
             "aa_target_score": 37.0,
-            "aa_target_cost": 0.0882,
+            "aa_target_cost": 0.0932,
             "vals_target_score": 61.72,
             "vals_target_cost": 0.142,
             "scores": {
-                  "aa_briefcase": 57.08,
+                  "aa_briefcase": 56.31,
                   "automation_bench": 61.4,
-                  "gdp_pdf": 43.4,
-                  "frontier_code": 30.0,
+                  "gdp_pdf": 43.0,
+                  "frontier_code": 29.7,
                   "terminal_bench": 45.96,
-                  "aa_omniscience": 43.01,
+                  "aa_omniscience": 42.22,
                   "hle_diamond": 29.0,
-                  "terminal_bench_science": 27.0,
+                  "terminal_bench_science": 29.0,
                   "frontier_physics": 7.0,
                   "vibe_code": 70.94,
                   "code_migration": 60.48,
@@ -1301,22 +1362,22 @@
                   "tax_agent": 34.13
             },
             "costs": {
-                  "terminal_bench": 0.1194,
-                  "aa_briefcase": 0.1143,
-                  "automation_bench": 0.0563,
-                  "gdp_pdf": 0.0455,
-                  "frontier_code": 0.1366,
-                  "aa_omniscience": 0.005,
-                  "hle_diamond": 0.0232,
-                  "terminal_bench_science": 0.1176,
-                  "frontier_physics": 0.1283,
-                  "vibe_code": 0.1458,
-                  "code_migration": 0.1694,
-                  "finance_agent": 0.1305,
-                  "emb_excel": 0.15,
-                  "legal_research": 0.1139,
-                  "hlab_legal": 0.1833,
-                  "tax_agent": 0.1222
+                  "terminal_bench": 0.1229,
+                  "aa_briefcase": 0.1212,
+                  "automation_bench": 0.0597,
+                  "gdp_pdf": 0.0483,
+                  "frontier_code": 0.145,
+                  "aa_omniscience": 0.0053,
+                  "hle_diamond": 0.0246,
+                  "terminal_bench_science": 0.1247,
+                  "frontier_physics": 0.1362,
+                  "vibe_code": 0.1453,
+                  "code_migration": 0.1688,
+                  "finance_agent": 0.1301,
+                  "emb_excel": 0.1495,
+                  "legal_research": 0.1135,
+                  "hlab_legal": 0.1827,
+                  "tax_agent": 0.1218
             }
       },
       {
@@ -1334,19 +1395,19 @@
             "price_input_1m": 0.3,
             "price_cached_1m": 0.006,
             "price_output_1m": 1.2,
-            "aa_target_score": 38.0,
-            "aa_target_cost": 0.97,
+            "aa_target_score": 40.0,
+            "aa_target_cost": 1.17,
             "vals_target_score": 61.46,
             "vals_target_cost": 0.872,
             "scores": {
-                  "aa_briefcase": 59.75,
+                  "aa_briefcase": 60.29,
                   "automation_bench": 75.8,
-                  "gdp_pdf": 37.6,
-                  "frontier_code": 28.0,
+                  "gdp_pdf": 38.8,
+                  "frontier_code": 28.4,
                   "terminal_bench": 44.95,
-                  "aa_omniscience": 43.75,
-                  "hle_diamond": 33.0,
-                  "terminal_bench_science": 30.0,
+                  "aa_omniscience": 44.28,
+                  "hle_diamond": 33.1,
+                  "terminal_bench_science": 41.4,
                   "frontier_physics": 3.1,
                   "vibe_code": 72.93,
                   "code_migration": 67.1,
@@ -1357,22 +1418,22 @@
                   "tax_agent": 41.77
             },
             "costs": {
-                  "terminal_bench": 1.0279,
-                  "aa_briefcase": 1.2994,
-                  "automation_bench": 0.6403,
-                  "gdp_pdf": 0.5179,
-                  "frontier_code": 1.5536,
-                  "aa_omniscience": 0.0565,
-                  "hle_diamond": 0.2636,
-                  "terminal_bench_science": 1.3371,
-                  "frontier_physics": 1.4595,
-                  "vibe_code": 0.8542,
-                  "code_migration": 0.9925,
-                  "finance_agent": 0.7647,
-                  "emb_excel": 0.8786,
-                  "legal_research": 0.6671,
-                  "hlab_legal": 1.0738,
-                  "tax_agent": 0.7159
+                  "terminal_bench": 1.1654,
+                  "aa_briefcase": 1.5785,
+                  "automation_bench": 0.7778,
+                  "gdp_pdf": 0.6291,
+                  "frontier_code": 1.8873,
+                  "aa_omniscience": 0.0686,
+                  "hle_diamond": 0.3203,
+                  "terminal_bench_science": 1.6242,
+                  "frontier_physics": 1.7729,
+                  "vibe_code": 0.835,
+                  "code_migration": 0.9702,
+                  "finance_agent": 0.7475,
+                  "emb_excel": 0.8589,
+                  "legal_research": 0.6521,
+                  "hlab_legal": 1.0497,
+                  "tax_agent": 0.6998
             }
       },
       {
@@ -1391,18 +1452,18 @@
             "price_cached_1m": 0.2,
             "price_output_1m": 20.0,
             "aa_target_score": 65.0,
-            "aa_target_cost": 11.56,
+            "aa_target_cost": 11.54,
             "vals_target_score": null,
             "vals_target_cost": null,
             "scores": {
-                  "aa_briefcase": 67.9,
+                  "aa_briefcase": 66.53,
                   "automation_bench": 91.8,
                   "gdp_pdf": 42.0,
                   "frontier_code": 50.9,
-                  "terminal_bench": 73.2,
-                  "aa_omniscience": 70.0,
+                  "terminal_bench": 73.7,
+                  "aa_omniscience": 68.64,
                   "hle_diamond": 75.9,
-                  "terminal_bench_science": 77.6,
+                  "terminal_bench_science": 80.0,
                   "frontier_physics": 34.4,
                   "vibe_code": null,
                   "code_migration": null,
@@ -1413,15 +1474,15 @@
                   "tax_agent": null
             },
             "costs": {
-                  "aa_briefcase": 15.2077,
-                  "automation_bench": 7.4936,
-                  "gdp_pdf": 6.061,
-                  "frontier_code": 18.183,
-                  "terminal_bench": 14.1056,
-                  "aa_omniscience": 0.6612,
-                  "hle_diamond": 3.0856,
-                  "terminal_bench_science": 15.6484,
-                  "frontier_physics": 17.081,
+                  "aa_briefcase": 15.1812,
+                  "automation_bench": 7.4806,
+                  "gdp_pdf": 6.0505,
+                  "frontier_code": 18.1516,
+                  "terminal_bench": 14.0812,
+                  "aa_omniscience": 0.6601,
+                  "hle_diamond": 3.0803,
+                  "terminal_bench_science": 15.6214,
+                  "frontier_physics": 17.0515,
                   "vibe_code": null,
                   "code_migration": null,
                   "finance_agent": null,
@@ -1451,14 +1512,14 @@
             "vals_target_score": null,
             "vals_target_cost": null,
             "scores": {
-                  "aa_briefcase": 65.09,
+                  "aa_briefcase": 64.88,
                   "automation_bench": 85.7,
                   "gdp_pdf": 41.8,
                   "frontier_code": 53.2,
                   "terminal_bench": 68.7,
-                  "aa_omniscience": 67.11,
+                  "aa_omniscience": 66.92,
                   "hle_diamond": 74.8,
-                  "terminal_bench_science": 72.9,
+                  "terminal_bench_science": 73.3,
                   "frontier_physics": 25.3,
                   "vibe_code": null,
                   "code_migration": null,
@@ -1615,19 +1676,19 @@
             "price_cached_1m": 0.1,
             "price_output_1m": 10.0,
             "aa_target_score": 59.0,
-            "aa_target_cost": 7.89,
+            "aa_target_cost": 7.96,
             "vals_target_score": null,
             "vals_target_cost": null,
             "scores": {
-                  "aa_briefcase": 64.56,
+                  "aa_briefcase": 63.98,
                   "automation_bench": 83.4,
                   "gdp_pdf": 39.2,
                   "frontier_code": 48.9,
                   "terminal_bench": 62.6,
-                  "aa_omniscience": 65.64,
+                  "aa_omniscience": 65.05,
                   "hle_diamond": 65.7,
-                  "terminal_bench_science": 70.5,
-                  "frontier_physics": 26.0,
+                  "terminal_bench_science": 71.0,
+                  "frontier_physics": 27.0,
                   "vibe_code": null,
                   "code_migration": null,
                   "finance_agent": null,
@@ -1637,15 +1698,15 @@
                   "tax_agent": null
             },
             "costs": {
-                  "aa_briefcase": 10.3795,
-                  "automation_bench": 5.1146,
-                  "gdp_pdf": 4.1368,
-                  "frontier_code": 12.4104,
-                  "terminal_bench": 9.6275,
-                  "aa_omniscience": 0.4513,
-                  "hle_diamond": 2.106,
-                  "terminal_bench_science": 10.6805,
-                  "frontier_physics": 11.6582,
+                  "aa_briefcase": 10.4716,
+                  "automation_bench": 5.16,
+                  "gdp_pdf": 4.1735,
+                  "frontier_code": 12.5205,
+                  "terminal_bench": 9.7129,
+                  "aa_omniscience": 0.4553,
+                  "hle_diamond": 2.1247,
+                  "terminal_bench_science": 10.7752,
+                  "frontier_physics": 11.7617,
                   "vibe_code": null,
                   "code_migration": null,
                   "finance_agent": null,
@@ -1671,7 +1732,7 @@
             "price_cached_1m": 0.1,
             "price_output_1m": 10.0,
             "aa_target_score": 57.0,
-            "aa_target_cost": 2.83,
+            "aa_target_cost": 2.84,
             "vals_target_score": null,
             "vals_target_cost": null,
             "scores": {
@@ -1693,15 +1754,15 @@
                   "tax_agent": null
             },
             "costs": {
-                  "aa_briefcase": 3.7229,
-                  "automation_bench": 1.8345,
-                  "gdp_pdf": 1.4838,
-                  "frontier_code": 4.4514,
-                  "terminal_bench": 3.4532,
-                  "aa_omniscience": 0.1619,
-                  "hle_diamond": 0.7554,
-                  "terminal_bench_science": 3.8309,
-                  "frontier_physics": 4.1816,
+                  "aa_briefcase": 3.7362,
+                  "automation_bench": 1.841,
+                  "gdp_pdf": 1.489,
+                  "frontier_code": 4.4671,
+                  "terminal_bench": 3.4654,
+                  "aa_omniscience": 0.1624,
+                  "hle_diamond": 0.7581,
+                  "terminal_bench_science": 3.8444,
+                  "frontier_physics": 4.1964,
                   "vibe_code": null,
                   "code_migration": null,
                   "finance_agent": null,
@@ -1839,18 +1900,18 @@
             "price_cached_1m": 0.2,
             "price_output_1m": 40.0,
             "aa_target_score": 62.0,
-            "aa_target_cost": 32.63,
+            "aa_target_cost": 32.67,
             "vals_target_score": null,
             "vals_target_cost": null,
             "scores": {
-                  "aa_briefcase": 65.5,
+                  "aa_briefcase": 64.59,
                   "automation_bench": 81.3,
                   "gdp_pdf": 43.6,
                   "frontier_code": 48.8,
-                  "terminal_bench": 61.6,
-                  "aa_omniscience": 67.63,
+                  "terminal_bench": 62.1,
+                  "aa_omniscience": 66.71,
                   "hle_diamond": 80.2,
-                  "terminal_bench_science": 73.3,
+                  "terminal_bench_science": 74.8,
                   "frontier_physics": 32.9,
                   "vibe_code": null,
                   "code_migration": null,
@@ -1861,15 +1922,15 @@
                   "tax_agent": null
             },
             "costs": {
-                  "aa_briefcase": 42.9261,
-                  "automation_bench": 21.152,
-                  "gdp_pdf": 17.1082,
-                  "frontier_code": 51.3246,
-                  "terminal_bench": 39.8154,
-                  "aa_omniscience": 1.8663,
-                  "hle_diamond": 8.7096,
-                  "terminal_bench_science": 44.1703,
-                  "frontier_physics": 48.214,
+                  "aa_briefcase": 42.9787,
+                  "automation_bench": 21.1779,
+                  "gdp_pdf": 17.1292,
+                  "frontier_code": 51.3875,
+                  "terminal_bench": 39.8643,
+                  "aa_omniscience": 1.8686,
+                  "hle_diamond": 8.7203,
+                  "terminal_bench_science": 44.2244,
+                  "frontier_physics": 48.2731,
                   "vibe_code": null,
                   "code_migration": null,
                   "finance_agent": null,
@@ -1895,16 +1956,16 @@
             "price_cached_1m": 0.2,
             "price_output_1m": 40.0,
             "aa_target_score": 59.0,
-            "aa_target_cost": 18.26,
+            "aa_target_cost": 18.22,
             "vals_target_score": null,
             "vals_target_cost": null,
             "scores": {
-                  "aa_briefcase": 62.59,
+                  "aa_briefcase": 62.43,
                   "automation_bench": 71.1,
                   "gdp_pdf": 42.8,
                   "frontier_code": 47.6,
-                  "terminal_bench": 61.6,
-                  "aa_omniscience": 64.64,
+                  "terminal_bench": 62.1,
+                  "aa_omniscience": 64.47,
                   "hle_diamond": 75.8,
                   "terminal_bench_science": 67.6,
                   "frontier_physics": 32.0,
@@ -1917,15 +1978,15 @@
                   "tax_agent": null
             },
             "costs": {
-                  "aa_briefcase": 24.0218,
-                  "automation_bench": 11.8368,
-                  "gdp_pdf": 9.5739,
-                  "frontier_code": 28.7216,
-                  "terminal_bench": 22.281,
-                  "aa_omniscience": 1.0444,
-                  "hle_diamond": 4.874,
-                  "terminal_bench_science": 24.718,
-                  "frontier_physics": 26.9809,
+                  "aa_briefcase": 23.9692,
+                  "automation_bench": 11.8109,
+                  "gdp_pdf": 9.5529,
+                  "frontier_code": 28.6587,
+                  "terminal_bench": 22.2322,
+                  "aa_omniscience": 1.0421,
+                  "hle_diamond": 4.8633,
+                  "terminal_bench_science": 24.6639,
+                  "frontier_physics": 26.9218,
                   "vibe_code": null,
                   "code_migration": null,
                   "finance_agent": null,
@@ -1951,16 +2012,16 @@
             "price_cached_1m": 0.2,
             "price_output_1m": 40.0,
             "aa_target_score": 54.0,
-            "aa_target_cost": 4.61,
+            "aa_target_cost": 4.57,
             "vals_target_score": null,
             "vals_target_cost": null,
             "scores": {
-                  "aa_briefcase": 61.21,
+                  "aa_briefcase": 60.85,
                   "automation_bench": 63.4,
                   "gdp_pdf": 40.4,
                   "frontier_code": 41.3,
-                  "terminal_bench": 54.5,
-                  "aa_omniscience": 63.12,
+                  "terminal_bench": 55.6,
+                  "aa_omniscience": 62.75,
                   "hle_diamond": 66.3,
                   "terminal_bench_science": 60.5,
                   "frontier_physics": 28.1,
@@ -1973,15 +2034,15 @@
                   "tax_agent": null
             },
             "costs": {
-                  "aa_briefcase": 6.0646,
-                  "automation_bench": 2.9884,
-                  "gdp_pdf": 2.4171,
-                  "frontier_code": 7.2512,
-                  "terminal_bench": 5.6252,
-                  "aa_omniscience": 0.2637,
-                  "hle_diamond": 1.2305,
-                  "terminal_bench_science": 6.2404,
-                  "frontier_physics": 6.8117,
+                  "aa_briefcase": 6.012,
+                  "automation_bench": 2.9624,
+                  "gdp_pdf": 2.3961,
+                  "frontier_code": 7.1883,
+                  "terminal_bench": 5.5764,
+                  "aa_omniscience": 0.2614,
+                  "hle_diamond": 1.2198,
+                  "terminal_bench_science": 6.1863,
+                  "frontier_physics": 6.7526,
                   "vibe_code": null,
                   "code_migration": null,
                   "finance_agent": null,
@@ -2048,6 +2109,62 @@
             }
       },
       {
+            "id": "gpt_6_3_astra_persistent",
+            "name": "GPT-6.3 Astra (Persistent)",
+            "short_name": "GPT-6.3 Astra (Persistent)",
+            "family": "GPT-6.3 Astra",
+            "effort": "Persistent",
+            "is_max_effort": false,
+            "is_vals_matched": false,
+            "aa_only": true,
+            "provider": "OpenAI",
+            "tier": "Persistent Effort (AA-Only)",
+            "open_weights": false,
+            "price_input_1m": 8.0,
+            "price_cached_1m": 0.4,
+            "price_output_1m": 40.0,
+            "aa_target_score": 61.0,
+            "aa_target_cost": 30.53,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 69.92,
+                  "automation_bench": 84.5,
+                  "gdp_pdf": 47.8,
+                  "frontier_code": 48.1,
+                  "terminal_bench": 63.6,
+                  "aa_omniscience": 48.91,
+                  "hle_diamond": 74.6,
+                  "terminal_bench_science": 80.5,
+                  "frontier_physics": 34.5,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 40.1634,
+                  "automation_bench": 19.7907,
+                  "gdp_pdf": 16.0071,
+                  "frontier_code": 48.0214,
+                  "terminal_bench": 37.253,
+                  "aa_omniscience": 1.7462,
+                  "hle_diamond": 8.1491,
+                  "terminal_bench_science": 41.3276,
+                  "frontier_physics": 45.1111,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
+      },
+      {
             "id": "gpt_6_3_astra_xhigh",
             "name": "GPT-6.3 Astra (XHigh)",
             "short_name": "GPT-6.3 Astra (XHigh)",
@@ -2063,7 +2180,7 @@
             "price_cached_1m": 0.4,
             "price_output_1m": 40.0,
             "aa_target_score": 59.0,
-            "aa_target_cost": 3.37,
+            "aa_target_cost": 3.38,
             "vals_target_score": null,
             "vals_target_cost": null,
             "scores": {
@@ -2085,15 +2202,15 @@
                   "tax_agent": null
             },
             "costs": {
-                  "aa_briefcase": 4.4333,
-                  "automation_bench": 2.1846,
-                  "gdp_pdf": 1.7669,
-                  "frontier_code": 5.3008,
-                  "terminal_bench": 4.1121,
-                  "aa_omniscience": 0.1928,
-                  "hle_diamond": 0.8995,
-                  "terminal_bench_science": 4.5619,
-                  "frontier_physics": 4.9795,
+                  "aa_briefcase": 4.4465,
+                  "automation_bench": 2.191,
+                  "gdp_pdf": 1.7722,
+                  "frontier_code": 5.3165,
+                  "terminal_bench": 4.1243,
+                  "aa_omniscience": 0.1933,
+                  "hle_diamond": 0.9022,
+                  "terminal_bench_science": 4.5754,
+                  "frontier_physics": 4.9943,
                   "vibe_code": null,
                   "code_migration": null,
                   "finance_agent": null,
@@ -2287,7 +2404,7 @@
             "price_cached_1m": 0.15,
             "price_output_1m": 15.0,
             "aa_target_score": 57.0,
-            "aa_target_cost": 4.39,
+            "aa_target_cost": 4.36,
             "vals_target_score": null,
             "vals_target_cost": null,
             "scores": {
@@ -2309,15 +2426,15 @@
                   "tax_agent": null
             },
             "costs": {
-                  "aa_briefcase": 5.7752,
-                  "automation_bench": 2.8458,
-                  "gdp_pdf": 2.3017,
-                  "frontier_code": 6.9051,
-                  "terminal_bench": 5.3567,
-                  "aa_omniscience": 0.2511,
-                  "hle_diamond": 1.1718,
-                  "terminal_bench_science": 5.9426,
-                  "frontier_physics": 6.4867,
+                  "aa_briefcase": 5.7357,
+                  "automation_bench": 2.8263,
+                  "gdp_pdf": 2.286,
+                  "frontier_code": 6.858,
+                  "terminal_bench": 5.3201,
+                  "aa_omniscience": 0.2494,
+                  "hle_diamond": 1.1638,
+                  "terminal_bench_science": 5.902,
+                  "frontier_physics": 6.4423,
                   "vibe_code": null,
                   "code_migration": null,
                   "finance_agent": null,
@@ -2403,12 +2520,12 @@
             "vals_target_score": null,
             "vals_target_cost": null,
             "scores": {
-                  "aa_briefcase": 56.94,
+                  "aa_briefcase": 56.93,
                   "automation_bench": 70.4,
                   "gdp_pdf": 43.6,
                   "frontier_code": 26.9,
                   "terminal_bench": 32.8,
-                  "aa_omniscience": 49.19,
+                  "aa_omniscience": 49.2,
                   "hle_diamond": 54.2,
                   "terminal_bench_science": 27.1,
                   "frontier_physics": 5.8,
@@ -2455,19 +2572,19 @@
             "price_cached_1m": 0.2,
             "price_output_1m": 20.0,
             "aa_target_score": 53.0,
-            "aa_target_cost": 7.53,
+            "aa_target_cost": 7.45,
             "vals_target_score": null,
             "vals_target_cost": null,
             "scores": {
-                  "aa_briefcase": 59.4,
-                  "automation_bench": 75.12,
-                  "gdp_pdf": 40.21,
-                  "frontier_code": 40.08,
-                  "terminal_bench": 63.62,
-                  "aa_omniscience": 58.55,
-                  "hle_diamond": 66.24,
-                  "terminal_bench_science": 62.19,
-                  "frontier_physics": 12.15,
+                  "aa_briefcase": 62.22,
+                  "automation_bench": 76.7,
+                  "gdp_pdf": 38.0,
+                  "frontier_code": 39.5,
+                  "terminal_bench": 61.6,
+                  "aa_omniscience": 54.08,
+                  "hle_diamond": 67.4,
+                  "terminal_bench_science": 62.9,
+                  "frontier_physics": 15.6,
                   "vibe_code": null,
                   "code_migration": null,
                   "finance_agent": null,
@@ -2477,15 +2594,15 @@
                   "tax_agent": null
             },
             "costs": {
-                  "aa_briefcase": 9.9061,
-                  "automation_bench": 4.8812,
-                  "gdp_pdf": 3.948,
-                  "frontier_code": 11.8441,
-                  "terminal_bench": 9.1882,
-                  "aa_omniscience": 0.4307,
-                  "hle_diamond": 2.0099,
-                  "terminal_bench_science": 10.1931,
-                  "frontier_physics": 11.1263,
+                  "aa_briefcase": 9.8008,
+                  "automation_bench": 4.8294,
+                  "gdp_pdf": 3.9061,
+                  "frontier_code": 11.7183,
+                  "terminal_bench": 9.0906,
+                  "aa_omniscience": 0.4261,
+                  "hle_diamond": 1.9886,
+                  "terminal_bench_science": 10.0848,
+                  "frontier_physics": 11.0081,
                   "vibe_code": null,
                   "code_migration": null,
                   "finance_agent": null,
@@ -2511,19 +2628,19 @@
             "price_cached_1m": 0.2,
             "price_output_1m": 20.0,
             "aa_target_score": 50.0,
-            "aa_target_cost": 8.01,
+            "aa_target_cost": 8.05,
             "vals_target_score": null,
             "vals_target_cost": null,
             "scores": {
-                  "aa_briefcase": 56.56,
-                  "automation_bench": 71.51,
-                  "gdp_pdf": 38.4,
-                  "frontier_code": 37.5,
-                  "terminal_bench": 60.04,
-                  "aa_omniscience": 55.74,
-                  "hle_diamond": 61.97,
-                  "terminal_bench_science": 58.02,
-                  "frontier_physics": 11.31,
+                  "aa_briefcase": 59.37,
+                  "automation_bench": 75.6,
+                  "gdp_pdf": 43.4,
+                  "frontier_code": 29.6,
+                  "terminal_bench": 62.1,
+                  "aa_omniscience": 51.63,
+                  "hle_diamond": 61.9,
+                  "terminal_bench_science": 62.4,
+                  "frontier_physics": 12.0,
                   "vibe_code": null,
                   "code_migration": null,
                   "finance_agent": null,
@@ -2533,15 +2650,15 @@
                   "tax_agent": null
             },
             "costs": {
-                  "aa_briefcase": 10.5374,
-                  "automation_bench": 5.1924,
-                  "gdp_pdf": 4.1997,
-                  "frontier_code": 12.5991,
-                  "terminal_bench": 9.7739,
-                  "aa_omniscience": 0.4582,
-                  "hle_diamond": 2.138,
-                  "terminal_bench_science": 10.8429,
-                  "frontier_physics": 11.8356,
+                  "aa_briefcase": 10.5901,
+                  "automation_bench": 5.2183,
+                  "gdp_pdf": 4.2207,
+                  "frontier_code": 12.6621,
+                  "terminal_bench": 9.8227,
+                  "aa_omniscience": 0.4604,
+                  "hle_diamond": 2.1487,
+                  "terminal_bench_science": 10.897,
+                  "frontier_physics": 11.8947,
                   "vibe_code": null,
                   "code_migration": null,
                   "finance_agent": null,
@@ -2571,14 +2688,14 @@
             "vals_target_score": null,
             "vals_target_cost": null,
             "scores": {
-                  "aa_briefcase": 72.62,
+                  "aa_briefcase": 70.76,
                   "automation_bench": 85.2,
                   "gdp_pdf": 37.4,
                   "frontier_code": 40.2,
-                  "terminal_bench": 61.6,
-                  "aa_omniscience": 56.38,
+                  "terminal_bench": 62.1,
+                  "aa_omniscience": 54.51,
                   "hle_diamond": 64.7,
-                  "terminal_bench_science": 59.0,
+                  "terminal_bench_science": 62.4,
                   "frontier_physics": 20.1,
                   "vibe_code": null,
                   "code_migration": null,
@@ -2907,12 +3024,12 @@
             "vals_target_score": null,
             "vals_target_cost": null,
             "scores": {
-                  "aa_briefcase": 55.78,
+                  "aa_briefcase": 55.77,
                   "automation_bench": 60.3,
                   "gdp_pdf": 42.0,
                   "frontier_code": 37.5,
                   "terminal_bench": 42.9,
-                  "aa_omniscience": 35.39,
+                  "aa_omniscience": 35.4,
                   "hle_diamond": 35.4,
                   "terminal_bench_science": 33.3,
                   "frontier_physics": 7.6,
@@ -2942,6 +3059,62 @@
                   "hlab_legal": null,
                   "tax_agent": null
             }
+      },
+      {
+            "id": "deepseek_v4_1_flash_1214_high",
+            "name": "DeepSeek V4.1 Flash 1214 (High)",
+            "short_name": "DeepSeek V4.1 Flash 1214 (High)",
+            "family": "DeepSeek V4.1 Flash 1214",
+            "effort": "High",
+            "is_max_effort": false,
+            "is_vals_matched": false,
+            "aa_only": true,
+            "provider": "DeepSeek",
+            "tier": "High Effort (AA-Only)",
+            "open_weights": true,
+            "price_input_1m": 0.3,
+            "price_cached_1m": 0.006,
+            "price_output_1m": 1.2,
+            "aa_target_score": 37.0,
+            "aa_target_cost": 1.14,
+            "vals_target_score": null,
+            "vals_target_cost": null,
+            "scores": {
+                  "aa_briefcase": 53.43,
+                  "automation_bench": 74.4,
+                  "gdp_pdf": 35.0,
+                  "frontier_code": 26.9,
+                  "terminal_bench": 54.5,
+                  "aa_omniscience": 38.44,
+                  "hle_diamond": 28.6,
+                  "terminal_bench_science": 34.3,
+                  "frontier_physics": 2.6,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            },
+            "costs": {
+                  "aa_briefcase": 1.4997,
+                  "automation_bench": 0.739,
+                  "gdp_pdf": 0.5977,
+                  "frontier_code": 1.7931,
+                  "terminal_bench": 1.391,
+                  "aa_omniscience": 0.0652,
+                  "hle_diamond": 0.3043,
+                  "terminal_bench_science": 1.5432,
+                  "frontier_physics": 1.6845,
+                  "vibe_code": null,
+                  "code_migration": null,
+                  "finance_agent": null,
+                  "emb_excel": null,
+                  "legal_research": null,
+                  "hlab_legal": null,
+                  "tax_agent": null
+            }
       }
 ];
 
@@ -2960,9 +3133,27 @@
     let costMode = "per_task";     // "per_task" | "per_success"
     let scoreMode = "raw";         // "raw" | "minmax"
     let matrixMode = "score";      // "score" | "cost" | "both"
-    let selectedModelId = "claude_opus_5_6_high";
+    let selectedModelId = null;
     let lastEvaluatedModels = [];
     let lastShowLowerEfforts = false;
+    const collapsedSections = {};
+
+    function toggleSection(sectionId) {
+      collapsedSections[sectionId] = !collapsedSections[sectionId];
+      const isCollapsed = !!collapsedSections[sectionId];
+      const body = document.getElementById(sectionId + "_body");
+      const header = document.getElementById(sectionId + "_header");
+      const chevron = document.getElementById(sectionId + "_chevron");
+      const btn = document.getElementById(sectionId + "_toggle");
+      if (body) body.classList.toggle("hidden", isCollapsed);
+      if (header) {
+        header.classList.toggle("pb-3", !isCollapsed);
+        header.classList.toggle("border-b", !isCollapsed);
+        header.classList.toggle("border-[var(--border)]", !isCollapsed);
+      }
+      if (chevron) chevron.style.transform = isCollapsed ? "rotate(-90deg)" : "rotate(0deg)";
+      if (btn) btn.setAttribute("aria-expanded", String(!isCollapsed));
+    }
 
     function isAaOnlyWeighting() {
       return !SUB_BENCHMARKS.some(b => b.source === "Vals Index" && (currentWeights[b.id] || 0) > 0);
@@ -3405,6 +3596,13 @@
 
     function updateAll() {
       lastEvaluatedModels = evaluateCurrentModels();
+      if (selectedModelId !== null && !lastEvaluatedModels.some(x => x.id === selectedModelId)) {
+        const prevFull = MODELS.find(x => x.id === selectedModelId);
+        const familyMatch = prevFull && prevFull.family
+          ? lastEvaluatedModels.find(x => x.family === prevFull.family)
+          : null;
+        selectedModelId = familyMatch ? familyMatch.id : null;
+      }
       renderParetoChart(lastEvaluatedModels);
       renderParetoCards(lastEvaluatedModels);
       renderModelInspector(lastEvaluatedModels);
@@ -3417,8 +3615,8 @@
 
     function renderParetoChart(models) {
       const svg = document.getElementById("paretoSvg");
-      const W = 820, H = 430;
-      const padL = 64, padR = 45, padT = 30, padB = 52;
+      const W = 1280, H = 500;
+      const padL = 68, padR = 48, padT = 32, padB = 54;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
@@ -3458,7 +3656,7 @@
       }
 
       // Gridlines X
-      const logTicks = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 40].filter(v => v >= minCost * 0.9 && v <= maxCost * 1.05);
+      const logTicks = [0.05, 0.1, 0.25, 0.5, 1, 2, 3, 5, 10, 20, 40].filter(v => v >= minCost * 0.9 && v <= maxCost * 1.05);
       const linTicks = [];
       if (axisScale === "linear") {
         const step = maxCost > 25 ? 5 : maxCost > 10 ? 2 : 1;
@@ -3554,7 +3752,7 @@
               x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" rx="3"
               fill="${fill}" fill-opacity="${nodeOpacity}" stroke="var(--card)" stroke-width="1.5"
               class="cursor-pointer transition-transform"
-              onclick="selectModel('${m.id}')"
+              onclick="selectModel('${m.id}', event)"
               onmouseenter="showTooltip(event, '${m.id}')"
               onmouseleave="hideTooltip()"
             />
@@ -3565,7 +3763,7 @@
               cx="${cx}" cy="${cy}" r="${r}"
               fill="${fill}" fill-opacity="${nodeOpacity}" stroke="var(--card)" stroke-width="1.5"
               class="cursor-pointer transition-transform"
-              onclick="selectModel('${m.id}')"
+              onclick="selectModel('${m.id}', event)"
               onmouseenter="showTooltip(event, '${m.id}')"
               onmouseleave="hideTooltip()"
             />
@@ -3582,8 +3780,8 @@
         paretoFamilyCounts[fam] = (paretoFamilyCounts[fam] || 0) + 1;
       });
       const densePareto = paretoPoints.length > 8;
-      const labelFontSize = densePareto ? 10.5 : 12;
-      const charWidth = densePareto ? 5.9 : 6.8;
+      const labelFontSize = densePareto ? 11 : 12.5;
+      const charWidth = densePareto ? 6.2 : 7.0;
 
       paretoPoints.forEach(m => {
         const { cx, cy } = m;
@@ -3667,7 +3865,7 @@
             font-weight="700"
             style="paint-order: stroke; stroke: var(--background); stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round;"
             class="cursor-pointer"
-            onclick="selectModel('${m.id}')"
+            onclick="selectModel('${m.id}', event)"
             onmouseenter="showTooltip(event, '${m.id}')"
             onmouseleave="hideTooltip()"
           >${labelText}</text>
@@ -3695,7 +3893,7 @@
           <div class="flex justify-between gap-4"><span>Expected Cost / Task:</span><strong class="text-[var(--foreground)]">${formatCost(m.harmonized_cost)}</strong></div>
           <div class="flex justify-between gap-4"><span>Cost / Successful Task:</span><strong class="text-[var(--foreground)]">${formatCost(m.cost_per_success)}</strong></div>
           <div class="flex justify-between gap-4 text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]">
-            <span>Official AA v5.1:</span><span>${m.aa_target_score.toFixed(1)}% (${formatCost(m.aa_target_cost)})</span>
+            <span>Official AA v5.1.1:</span><span>${m.aa_target_score.toFixed(1)}% (${formatCost(m.aa_target_cost)})</span>
           </div>
           <div class="flex justify-between gap-4 text-[var(--muted-foreground)]">
             <span>Official Vals v2.3:</span><span>${valsSummary}</span>
@@ -3711,9 +3909,18 @@
       document.getElementById("chartTooltip").classList.add("hidden");
     }
 
-    function selectModel(modelId) {
-      selectedModelId = modelId;
+    function selectModel(modelId, evt) {
+      if (evt) evt.stopPropagation();
+      selectedModelId = (selectedModelId === modelId) ? null : modelId;
       updateAll();
+    }
+
+    function clearSelection(evt) {
+      if (evt) evt.stopPropagation();
+      if (selectedModelId !== null) {
+        selectedModelId = null;
+        updateAll();
+      }
     }
 
     function renderParetoCards(models) {
@@ -3736,7 +3943,7 @@
         const isSel = m.id === selectedModelId;
         html += `
           <div
-            onclick="selectModel('${m.id}')"
+            onclick="selectModel('${m.id}', event)"
             class="cursor-pointer rounded-xl p-3 border transition ${isSel ? 'border-emerald-500 bg-emerald-500/10' : 'border-[var(--border)] bg-[var(--background)] hover:opacity-90'}"
           >
             <div class="flex items-center justify-between gap-1 mb-1">
@@ -3761,17 +3968,30 @@
     }
 
     function renderModelInspector(models) {
-      let m = models.find(x => x.id === selectedModelId);
+      const badgesEl = document.getElementById("inspectorHeaderBadges");
+      const titleEl = document.getElementById("inspectorHeaderTitle");
+      const metricsEl = document.getElementById("inspectorHeaderMetrics");
+      const deselectBtn = document.getElementById("inspectorDeselectBtn");
+      const bodyEl = document.getElementById("section-inspector_body");
+      if (!badgesEl || !titleEl || !metricsEl || !deselectBtn || !bodyEl) return;
+
+      const m = selectedModelId !== null ? models.find(x => x.id === selectedModelId) : null;
       if (!m) {
-        const prevFull = MODELS.find(x => x.id === selectedModelId);
-        if (prevFull && prevFull.family) {
-          m = models.find(x => x.family === prevFull.family);
-        }
-        if (!m) m = models[0];
-        if (m) selectedModelId = m.id;
+        badgesEl.innerHTML = `
+          <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Selected Model Deep-Dive</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">None selected</span>
+        `;
+        titleEl.innerHTML = "Click any model to inspect its 16 sub-benchmarks";
+        metricsEl.innerHTML = "";
+        metricsEl.classList.add("hidden");
+        deselectBtn.classList.add("hidden");
+        bodyEl.innerHTML = `
+          <p class="text-xs text-[var(--muted-foreground)] py-3">
+            No model selected. Click any model on the Pareto frontier chart, frontier cards, or leaderboard to inspect its 16 sub-benchmark scores &amp; costs. Click the selected model again to deselect.
+          </p>
+        `;
+        return;
       }
-      if (!m) return;
-      const card = document.getElementById("modelInspectorCard");
 
       // Sort sub-benchmarks by active weight descending
       const activeSubs = [...m.subBreakdown].sort((a, b) => b.weight_pct - a.weight_pct);
@@ -3797,31 +4017,27 @@
         `;
       });
 
-      card.innerHTML = `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Selected Model Deep-Dive:</span>
-              ${m.is_pareto ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-500">★ Pareto Frontier</span>' : '<span class="px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">Dominated by Pareto Frontier</span>'}
-              ${m.aa_only ? `<span class="px-2 py-0.5 rounded-full text-xs font-medium border border-blue-500/40 text-blue-400">AA-Only (${m.effort} Effort)</span>` : ''}
-            </div>
-            <h3 class="text-base font-bold text-[var(--foreground)] mt-0.5">
-              #${m.rank} ${m.name} <span class="text-xs font-normal text-[var(--muted-foreground)]">(${m.provider} &bull; API: $${m.price_input_1m}/$${m.price_output_1m} per 1M tok)</span>
-            </h3>
-          </div>
-          <div class="flex items-center gap-4 shrink-0">
-            <div class="text-right">
-              <div class="text-xs text-[var(--muted-foreground)]">Active Score</div>
-              <div class="text-lg font-extrabold text-[var(--foreground)]">${m.harmonized_score.toFixed(2)}%</div>
-            </div>
-            <div class="text-right">
-              <div class="text-xs text-[var(--muted-foreground)]">Expected Cost / Task</div>
-              <div class="text-lg font-extrabold text-[var(--foreground)]">${formatCost(m.harmonized_cost)}</div>
-            </div>
-          </div>
+      badgesEl.innerHTML = `
+        <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Selected Model Deep-Dive:</span>
+        ${m.is_pareto ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-500">★ Pareto Frontier</span>' : '<span class="px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">Dominated by Pareto Frontier</span>'}
+        ${m.aa_only ? `<span class="px-2 py-0.5 rounded-full text-xs font-medium border border-blue-500/40 text-blue-400">AA-Only (${m.effort} Effort)</span>` : ''}
+      `;
+      titleEl.innerHTML = `#${m.rank} ${m.name} <span class="text-xs font-normal text-[var(--muted-foreground)]">(${m.provider} &bull; API: $${m.price_input_1m}/$${m.price_output_1m} per 1M tok)</span>`;
+      metricsEl.innerHTML = `
+        <div class="text-right">
+          <div class="text-xs text-[var(--muted-foreground)]">Active Score</div>
+          <div class="text-lg font-extrabold text-[var(--foreground)]">${m.harmonized_score.toFixed(2)}%</div>
         </div>
+        <div class="text-right">
+          <div class="text-xs text-[var(--muted-foreground)]">Expected Cost / Task</div>
+          <div class="text-lg font-extrabold text-[var(--foreground)]">${formatCost(m.harmonized_cost)}</div>
+        </div>
+      `;
+      metricsEl.classList.remove("hidden");
+      deselectBtn.classList.remove("hidden");
 
-        <div class="mt-3 overflow-x-auto custom-scroll">
+      bodyEl.innerHTML = `
+        <div class="overflow-x-auto custom-scroll">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
@@ -3856,7 +4072,7 @@
 
         html += `
           <tr
-            onclick="selectModel('${m.id}')"
+            onclick="selectModel('${m.id}', event)"
             class="cursor-pointer transition ${isSel ? 'bg-[var(--background)] font-semibold' : 'hover:opacity-85'}"
           >
             <td class="py-2.5 px-3 font-bold">#${m.rank}</td>
@@ -3987,7 +4203,7 @@
       const headers = [
         "Rank", "Model", "Provider", "Effort", "Open_Weights", "Active_Score_Pct",
         "Active_Cost_Per_Task_USD", "Quality_Adjusted_Cost_Per_Success_USD",
-        "Is_Pareto_Frontier", "AA_v5_1_Official_Score", "AA_v5_1_Official_Cost",
+        "Is_Pareto_Frontier", "AA_v5_1_1_Official_Score", "AA_v5_1_1_Official_Cost",
         "Vals_v2_3_Official_Score", "Vals_v2_3_Official_Cost"
       ];
       const rows = models.map(m => [

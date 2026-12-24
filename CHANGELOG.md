@@ -4,6 +4,34 @@ All notable updates to the **Harmonized AI Benchmark** (model roster changes, so
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-23
+
+### Added
+- **Two newly eligible AA-only effort variants** (`>= Muse Ember 1.1` 37.0% floor; **42 total configs** = 12 Vals-matched + 30 additional AA-only efforts):
+  - **GPT-6.3 Astra (Persistent)**: `61.0%` @ `$30.53`/task on AA v5.1.1 (now has published `FrontierPhysics` score `34.5%` and composite Intelligence Index score).
+  - **DeepSeek V4.1 Flash 1214 (High)**: `37.0%` @ `$1.14`/task on AA v5.1.1 (now meets the `Muse Ember 1.1` 37.0% floor).
+- **Collapsible controls on every dashboard section** across all 3 tabs (`Pareto Chart & Weights`, `Sub-Benchmark Matrix`, and `Cost Harmonization Methodology`) with accessible `aria-expanded` / `aria-controls` chevron buttons and click-anywhere headers that keep nested controls from triggering collapse.
+- **Model deselection support**: No model is pre-selected on initial load. Clicking the currently selected model again (on the Pareto chart node/label, frontier card, or leaderboard row), clicking empty chart canvas, or clicking the Inspector's `Deselect` button clears selection and removes the dashed outline.
+
+### Changed
+- **Artificial Analysis Intelligence Index v5.1 → v5.1.1 Grading Update**:
+  - `Terminal-Bench 4.1` and `Terminal-Bench-Science 0.1` moved to `mini-swe-agent 3.1.0` with context compaction.
+  - `FrontierPhysics` grading now includes runs that reach the 20-hour time limit during a tool call.
+  - Updated live AA v5.1.1 scores and costs across all primary and alternate-effort configs (Vals Index v2.3 scores and costs verified unchanged on 2026-12-23). Notable changes:
+    - **DeepSeek V4.1 Flash 1214 (Max)**: `38.0% @ $0.97` → `40.0% @ $1.17` (`TB-Science 0.1`: `30.0% → 41.4%`, `AA TB 4.1`: `55.6%`).
+    - **GPT-6.3 Astra (Max)**: Cost `$8.06` → `$8.71`/task (`61.0%` unchanged).
+    - **Muse Ember 1.1 (Max)**: Cost `$0.0882` → `$0.0932`/task (`37.0%` floor unchanged; `TB-Science 0.1`: `27.0% → 29.0%`).
+    - **Muse Wonder Full (Max)**: Proxy cost `$7.83` → `$8.32`/task (from `Muse Wonder Max`); `FrontierCode 2.0`: `35.0% → 37.8%`, `TB 4.1`: `55.0% → 55.6%`.
+    - **Gemini 4 Carbon (High/Medium/Low)**: Updated `High` (`$8.80 → $8.75`, `TB 4.1: 66.0% → 66.7%`, `TB-Science: 65.0% → 65.7%`, `FrontierCode: 41.8% → 40.6%`) and replaced estimated `Medium`/`Low` profiles with exact live AA v5.1.1 sub-benchmark scores.
+    - **Claude Opus 5.6 (Max)** (`TB 4.1: 73.2% → 73.7%`, `TB-Science: 77.6% → 80.0%`, `$11.56 → $11.54`), **Claude Sonnet 5.6 (Max)** (`FrontierPhysics: 26.0% → 27.0%`, `TB-Science: 70.5% → 71.0%`, `$7.89 → $7.96`), **Claude Fable 5.2 (Max)** (`TB 4.1: 61.6% → 62.1%`, `TB-Science: 73.3% → 74.8%`, `$32.63 → $32.67`), **Gemini 4 Neon (XHigh)** (`TB-Science: 70.0% → 71.9%`, `$7.52 → $7.54`), **Gemini Helium (High/XHigh)** (`High TB-Science: 50.0% → 51.4%`, `$2.28 → $2.25`; `XHigh TB 4.1: 61.6% → 62.1%`, `TB-Science: 59.0% → 62.4%`), and **GPT-6.1 Terra (Max)** (`TB-Science: 57.6% → 58.1%`).
+  - **Pareto Frontier Impact**:
+    - **AA v5.1.1 (Vals-Matched, 12 models)**: Now a **4-step** frontier (`Muse Ember 1.1` → `GPT-6.1 Terra` → `GPT-6.2 Sol` → `Claude Opus 5.6 (High)`), as `DeepSeek V4.1 Flash 1214 (Max)` moved to `$1.17` on AA and is dominated by `GPT-6.1 Terra (Max)` (`$1.08`) and `GPT-6.2 Sol (Max)` (`$1.14`).
+    - **AA v5.1.1 (All 42 Efforts)** (12-step), **Vals v2.3** (8-step), and **Harmonized Default 0% Science** (7-step) frontier memberships are unchanged.
+- **Full-Width Dashboard Layout**: Expanded the Pareto frontier chart to full page width (`1280×500` viewBox) and moved Sub-Benchmark Weighting Controls directly below the chart in a responsive multi-column grid.
+- Updated `index.html`, `README.md`, `UPDATING.md`, `scripts/calculate_benchmark.py`, `scripts/test_pareto_frontiers.py`, and `.agents/skills/` references to AA v5.1.1 and 42 total configurations.
+
+---
+
 ## [1.1.0] - 2026-12-22
 
 ### Added
