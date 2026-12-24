@@ -1,6 +1,6 @@
 ---
 name: update-harmonized-benchmark
-description: Workflow to audit Vals Index reasoning settings per model, fetch matching Artificial Analysis Intelligence Index v5.1 and Vals Index v2.3 scores/costs (plus all additional AA effort variants >= Muse Ember 1.1 floor), update scripts/build_dataset.py, sync index.html, run verification tests, and publish updates via standard GitHub PR, CI, CHANGELOG.md, and GitHub Release workflow.
+description: Workflow to audit Vals Index reasoning settings per model, fetch matching Artificial Analysis Intelligence Index v5.1.1 and Vals Index v2.3 scores/costs (plus all additional AA effort variants >= Muse Ember 1.1 floor), update scripts/build_dataset.py, sync index.html, run verification tests, and publish updates via standard GitHub PR, CI, CHANGELOG.md, and GitHub Release workflow.
 ---
 # Updating the Harmonized AI Benchmark (AA + Vals Index)
 
@@ -23,7 +23,7 @@ Activate this skill whenever the user asks to:
 3. **Fetch Matching & Multi-Effort Artificial Analysis Data**:
    - **Artificial Analysis** (`https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index`, `https://artificialanalysis.ai/leaderboards/models`, and release comparison pages `https://artificialanalysis.ai/models/comparisons/<model-a>-vs-<model-b>`):
      - For `RAW_MODELS` (used by Harmonized & Vals views), collect AA Intelligence Index score, Cost per Task, API pricing, and published sub-benchmark percentages at the **exact same reasoning effort** evaluated by Vals Index so AA+Vals comparisons are strictly apples-to-apples.
-     - For `AA_ALT_EFFORT_SPECS` (unlocked automatically on AA-only views), collect **all other** published AA reasoning efforts for each model — including **higher** efforts (`Max`, `XHigh`) when Vals evaluated at `High`, as well as lower efforts (`Medium`, `Low`) — **subject to the Muse Ember 1.1 floor rule**: `Muse Ember 1.1` (37.0% on AA v5.1, `$0.0882/task`) is our floor; do **not** record any alternate effort config that scores lower than Muse Ember 1.1 on AA.
+     - For `AA_ALT_EFFORT_SPECS` (unlocked automatically on AA-only views), collect **all other** published AA reasoning efforts for each model — including **higher** efforts (`Max`, `XHigh`) when Vals evaluated at `High`, as well as lower efforts (`Medium`, `Low`) — **subject to the Muse Ember 1.1 floor rule**: `Muse Ember 1.1` (37.0% on AA v5.1.1, `$0.0932/task`) is our floor; do **not** record any alternate effort config that scores lower than Muse Ember 1.1 on AA.
 
 4. **Update Code, Tests, Docs, and Changelog**:
    - Update `RAW_MODELS` (Vals-matched entries with `"is_vals_matched": True`) and `AA_ALT_EFFORT_SPECS` in `scripts/build_dataset.py`.

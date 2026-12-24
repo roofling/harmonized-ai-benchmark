@@ -16,7 +16,7 @@ description: Repository layout and build, test, and Git publish commands for the
 - `CHANGELOG.md` — Versioned changelog (Keep a Changelog format) synced with GitHub Releases
 - `UPDATING.md` — Maintenance guide, Vals reasoning-effort auditing rules, and GitHub PR/release workflow
 - `index.html` — Standalone interactive Pareto Frontier & Custom Weight Explorer
-- `data/benchmark_data.json` — Generated dataset (40 configs: 12 Vals-matched AA+Vals models + 28 additional AA-only effort variants)
+- `data/benchmark_data.json` — Generated dataset (42 configs: 12 Vals-matched AA+Vals models + 30 additional AA-only effort variants)
 - `data/harmonized_leaderboard.csv` — Default exported leaderboard (`harmonized_no_science`)
 - `scripts/build_dataset.py` — Single source of truth for `SUB_BENCHMARKS`, `RAW_MODELS`, and `AA_ALT_EFFORT_SPECS`
 - `scripts/calculate_benchmark.py` — CLI calculator and CSV exporter

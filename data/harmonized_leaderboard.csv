@@ -1,13 +1,13 @@
 rank,name,provider,tier,open_weights,score,cost_per_task,cost_per_success,is_pareto
 1,Claude Opus 5.6 (High),Anthropic,Frontier Pareto Leader,False,65.89,6.311,9.578,True
-2,GPT-6.3 Astra (Max),OpenAI,Frontier Pareto Leader,False,65.63,13.4482,20.49,False
-3,Gemini 4 Neon (XHigh),Google DeepMind,Frontier Pareto Leader,False,65.33,7.354,11.257,False
+2,GPT-6.3 Astra (Max),OpenAI,Frontier Pareto Leader,False,65.63,13.784,21.002,False
+3,Gemini 4 Neon (XHigh),Google DeepMind,Frontier Pareto Leader,False,65.13,7.3643,11.307,False
 4,Claude Fable 5.2 (High),Anthropic,Frontier Flagship,False,63.59,14.1332,22.224,False
-5,Gemini 4 Carbon (High),Google DeepMind,Frontier Flagship,False,63.04,9.4998,15.069,False
+5,Gemini 4 Carbon (High),Google DeepMind,Frontier Flagship,False,63.2,9.4739,14.99,False
 6,Claude Sonnet 5.6 (High),Anthropic,Frontier High-Efficiency,False,62.53,3.6083,5.77,True
 7,GPT-6.2 Sol (Max),OpenAI,Frontier Pareto Leader,False,60.14,2.0829,3.463,True
-8,Gemini Helium (High),Google DeepMind,Efficiency Pareto Leader,False,59.24,1.9613,3.311,True
-9,Muse Wonder Full (Max),Meta,Frontier Agentic,False,58.09,7.255,12.49,False
-10,GPT-6.1 Terra (Max),OpenAI,Efficiency Pareto Leader,False,54.65,1.9388,3.548,True
-11,DeepSeek V4.1 Flash 1214 (Max),DeepSeek,Open-Weights Pareto Leader,True,52.96,0.9121,1.722,True
-12,Muse Ember 1.1 (Max),Meta,Efficiency Pareto Leader,False,52.25,0.1125,0.215,True
+8,Gemini Helium (High),Google DeepMind,Efficiency Pareto Leader,False,59.09,1.9458,3.293,True
+9,Muse Wonder Full (Max),Meta,Frontier Agentic,False,58.13,7.5082,12.916,False
+10,GPT-6.1 Terra (Max),OpenAI,Efficiency Pareto Leader,False,54.6,1.9388,3.551,True
+11,DeepSeek V4.1 Flash 1214 (Max),DeepSeek,Open-Weights Pareto Leader,True,53.19,1.0155,1.909,True
+12,Muse Ember 1.1 (Max),Meta,Efficiency Pareto Leader,False,52.03,0.1151,0.221,True

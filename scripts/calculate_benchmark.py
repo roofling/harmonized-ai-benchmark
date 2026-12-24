@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Harmonized AI Benchmark Calculator & Pareto Frontier Analyzer
-Combines Artificial Analysis Intelligence Index v5.1 (9 sub-benchmarks)
+Combines Artificial Analysis Intelligence Index v5.1.1 (9 sub-benchmarks)
 and Vals Index v2.3 (8 sub-benchmarks, sharing Terminal-Bench 4.1)
 with customizable sub-benchmark weights, per-task cost harmonization,
 and multi-effort reasoning support for AA-only views.
